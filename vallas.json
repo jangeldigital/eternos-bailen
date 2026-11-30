@@ -1,0 +1,48 @@
+{
+  "nota": "Vallas del juego gOLEO. Solo empresas clientes de Oleo Telecom. Para añadir una: guarda su logo en img/vallas/ y añade una línea como la del ejemplo de abajo (tipo logo). Las vallas se van turnando solas.",
+  "ejemplo": {
+    "tipo": "logo",
+    "logo": "img/vallas/nombre-empresa.png",
+    "fondo": "#FFFFFF",
+    "nombre": "Nombre de la empresa"
+  },
+  "vallas": [
+    {
+      "tipo": "oleo"
+    },
+    {
+      "tipo": "texto",
+      "texto": "¡AÚPA ATLÉTICO!",
+      "sub": "Club Atlético Bailén 1808",
+      "fondo": "#F2B705",
+      "color": "#1E1E1E"
+    },
+    {
+      "tipo": "texto",
+      "texto": "TU EMPRESA AQUÍ",
+      "sub": "Solo para clientes de Oleo Telecom",
+      "fondo": "#FFFFFF",
+      "color": "#141416"
+    },
+    {
+      "tipo": "oleo-claro"
+    },
+    {
+      "tipo": "texto",
+      "texto": "¡AÚPA RECRE!",
+      "sub": "Recreativo de Bailén C.F.",
+      "fondo": "#D0202E",
+      "color": "#FFFFFF"
+    },
+    {
+      "tipo": "oleo"
+    },
+    {
+      "tipo": "texto",
+      "texto": "ETERNOS BAILÉN",
+      "sub": "Dos clubes · un pueblo",
+      "fondo": "#141416",
+      "color": "#F2B705"
+    }
+  ]
+}
