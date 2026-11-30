@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cabezones en la Red · Eternos Arcade</title>
+<meta name="description" content="Voleibol uno contra uno con los cabezones del Club Voleibol Bailén.">
+<meta name="theme-color" content="#0B0B0E">
+<link rel="icon" href="img/eternos-marca.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css?v=2">
+</head>
+<body style="--c:#1E6FD9">
+<header class="barra-j"><a href="arcade.html">← Arcade</a><b>Cabezones en la Red<small>Voleibol</small></b><button id="sonido" aria-label="Sonido">🔊</button></header>
+<main class="escena"><canvas id="lienzo" aria-label="Juego de voleibol"></canvas><div class="capa" id="capa"></div>
+  <div class="mandos solo-tactil" id="mandos" hidden><div><button data-k="izq" aria-label="Izquierda">◀</button><button data-k="der" aria-label="Derecha">▶</button></div><div><button data-k="salta" aria-label="Saltar">⤒</button></div></div>
+  <div class="girar">Gira el móvil para jugar más grande ↻</div></main>
+<script src="demo.js?v=8"></script>
+<script src="arcade-comun.js?v=2"></script>
+<script>
+(async function () {
+  const A = Arcade, L = A.lienzo(document.getElementById("lienzo")), ctx = L.ctx, W = 960, H = 540, capa = document.getElementById("capa");
+  A.botonSonido(document.getElementById("sonido"));
+  await A.escudos();
+  const RIVALES = [
+    A.rival("Voley Andújar", "#F9A825", "#212121", "#212121"),
+    A.rival("Voley Linares", "#C62828", "#FFFFFF"),
+    A.rival("Voley Martos", "#2E7D32", "#FFFFFF"),
+    A.rival("Voley Jaén", "#6A1B9A", "#FFFFFF"),
+  ];
+  const SUELO = 470, RED = { x: 480, top: 318, w: 10 }, META = 7;
+  const GJ = 2000, GB = 700, R_BAL = 17, R_CAB = 38;
+  let S = null, club = null, nivel = 0, jug = [], rivJ = [];
+  const teclas = {};
+
+  function menu() {
+    S = null; document.getElementById("mandos").hidden = true;
+    A.eligeClub(capa, { titulo: "Cabezones <em>en la Red</em>", texto: "Voleibol uno contra uno: muévete, salta y devuelve con la cabeza. Si golpeas en el aire por encima de la red, rematas. Gana quien llegue a 7. Cada vez que recuperas el saque, rotas y entra otro jugador.", casa: ["cv"],
+      alElegir: async c => { club = c; jug = await A.plantilla(c, "voleibol", 6); eligeR(); } });
+  }
+  function eligeR() { A.eligeRival(capa, { rivales: RIVALES, volver: menu, alElegir: i => { nivel = i; rivJ = Array.from({ length: 6 }, (_, k) => ({ ...A.jugadorDe("rv" + i, k), cam: RIVALES[i].cam, pan: RIVALES[i].pan, cara: null })); empieza(); } }); }
+  function empieza() {
+    A.panel(capa, ""); document.getElementById("mandos").hidden = false;
+    S = { p: [0, 0], rot: [0, 0], saca: 0, fase: "", msg: "", msgT: 0, remates: 0,
+      j: [{ x: 200, y: SUELO, vx: 0, vy: 0 }, { x: 760, y: SUELO, vx: 0, vy: 0 }], b: null, toques: 0 };
+    A.sonido("silbato"); saque();
+  }
+  function saque() {
+    S.j[0].x = 200; S.j[1].x = 760; S.j.forEach(j => { j.y = SUELO; j.vy = 0; j.vx = 0; });
+    const x = S.saca === 0 ? 200 : 760;
+    S.b = { x, y: 150, vx: 0, vy: 0 }; S.fase = "espera"; S.espera = 0.8;
+  }
+  function punto(gana) {
+    if (S.fase !== "juego") return;
+    S.p[gana]++; S.fase = "punto"; S.msgT = 1.2;
+    if (gana !== S.saca) { S.rot[gana] = (S.rot[gana] + 1) % 6; S.msg = gana === 0 ? "¡Punto y rotación!" : "Punto del rival"; } else S.msg = gana === 0 ? "¡Punto!" : "Punto del rival";
+    S.saca = gana; A.sonido(gana === 0 ? "bien" : "mal");
+    if (S.p[gana] >= META) setTimeout(fin, 900);
+  }
+  function fin() {
+    if (!S || S.fase === "fin") return;
+    S.fase = "fin"; document.getElementById("mandos").hidden = true;
+    const gana = S.p[0] > S.p[1], dif = S.p[0] - S.p[1];
+    const r = A.apunta("voleibol", club, gana ? "oro" : dif >= -2 ? "bronce" : null, S.remates);
+    A.resultado(capa, { titulo: gana ? "¡Set para Bailén!" : "Set para el rival", marcador: `${S.p[0]} – ${S.p[1]}`, medalla: gana ? "oro" : dif >= -2 ? "bronce" : null,
+      texto: `${A.CLUBES[club].corto} contra ${RIVALES[nivel].nombre}. Remates: ${S.remates}.`, record: `Récord de remates en un set: ${r.record}`, otra: () => eligeR() });
+  }
+
+  /* ---------- controles ---------- */
+  const mapa = { ArrowLeft: "izq", KeyA: "izq", ArrowRight: "der", KeyD: "der", ArrowUp: "salta", KeyW: "salta", Space: "salta" };
+  addEventListener("keydown", e => { if (mapa[e.code]) { teclas[mapa[e.code]] = true; e.preventDefault(); } });
+  addEventListener("keyup", e => { if (mapa[e.code]) teclas[mapa[e.code]] = false; });
+  document.querySelectorAll("[data-k]").forEach(b => {
+    const on = e => { e.preventDefault(); teclas[b.dataset.k] = true; b.classList.add("pulsado"); }, off = e => { e.preventDefault(); teclas[b.dataset.k] = false; b.classList.remove("pulsado"); };
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+  });
+
+  /* ---------- física ---------- */
+  function mueve(j, lado, izq, der, salta, dt, vel) {
+    j.vx = (der - izq) * vel;
+    j.x += j.vx * dt;
+    const min = lado === 0 ? 34 : RED.x + RED.w / 2 + 34, max = lado === 0 ? RED.x - RED.w / 2 - 34 : W - 34;
+    j.x = Math.max(min, Math.min(max, j.x));
+    if (salta && j.y >= SUELO) { j.vy = -760; A.sonido("salto"); }
+    j.vy += GJ * dt; j.y += j.vy * dt; if (j.y > SUELO) { j.y = SUELO; j.vy = 0; }
+  }
+  function choca(j, lado) {
+    const b = S.b, cx = j.x, cy = j.y - 92 * 0.95;
+    const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy), m = R_BAL + R_CAB;
+    if (d < m && d > 0) {
+      const nx = dx / d, ny = dy / d;
+      b.x = cx + nx * m; b.y = cy + ny * m;
+      const rel = (b.vx - j.vx) * nx + (b.vy - j.vy) * ny;
+      if (rel < 0) { b.vx -= 1.8 * rel * nx; b.vy -= 1.8 * rel * ny; }
+      b.vx += j.vx * 0.35; b.vy += Math.min(0, j.vy) * 0.3;
+      if (b.vy > -420 && ny < 0.3) b.vy = -420 - Math.random() * 60;
+      // remate: en el aire, por encima de la red y cerca de ella
+      if (j.y < SUELO - 40 && cy < RED.top && Math.abs(j.x - RED.x) < 220 && b.y < cy) {
+        b.vx = (lado === 0 ? 1 : -1) * (560 + Math.random() * 120); b.vy = 160;
+        if (lado === 0) { S.remates++; S.msg = "¡REMATE!"; S.msgT = 0.7; A.vibra(30); }
+        A.sonido("golpe");
+      } else A.sonido("bote");
+      const sp = Math.hypot(b.vx, b.vy); if (sp > 900) { b.vx *= 900 / sp; b.vy *= 900 / sp; }
+      S.ultimo = lado;
+    }
+  }
+  function balon(dt) {
+    const b = S.b;
+    b.vy += GB * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < R_BAL) { b.x = R_BAL; b.vx = Math.abs(b.vx) * 0.8; }
+    if (b.x > W - R_BAL) { b.x = W - R_BAL; b.vx = -Math.abs(b.vx) * 0.8; }
+    // red
+    const nl = RED.x - RED.w / 2, nr = RED.x + RED.w / 2;
+    if (b.y + R_BAL > RED.top && b.x + R_BAL > nl && b.x - R_BAL < nr) {
+      if (b.y < RED.top && b.vy > 0) { b.y = RED.top - R_BAL; b.vy = -Math.abs(b.vy) * 0.6; b.vx += (b.x < RED.x ? -60 : 60); }
+      else { if (b.x < RED.x) { b.x = nl - R_BAL; b.vx = -Math.abs(b.vx) * 0.6; } else { b.x = nr + R_BAL; b.vx = Math.abs(b.vx) * 0.6; } }
+    }
+    if (b.y > SUELO - R_BAL) { b.y = SUELO - R_BAL; punto(b.x < RED.x ? 1 : 0); b.vy = -Math.abs(b.vy) * 0.4; b.vx *= 0.6; }
+  }
+  // IA: predice dónde cae la pelota en su campo
+  function prediceX() {
+    let { x, y, vx, vy } = S.b;
+    for (let i = 0; i < 160; i++) { vy += GB / 60; x += vx / 60; y += vy / 60; if (x < R_BAL || x > W - R_BAL) vx = -vx; if (y > SUELO - 92 - R_CAB && vy > 0) break; }
+    return x;
+  }
+  function ia(dt) {
+    const j = S.j[1], b = S.b, nv = [0.6, 0.75, 0.9, 1][nivel];
+    let obj = 760;
+    if (b.x > RED.x - 60 || b.vx > 0) obj = prediceX() + 14 + (1 - nv) * 30;
+    S.iaRuido = (S.iaRuido || 0) + dt; if (S.iaRuido > 0.3) { S.iaRuido = 0; S.iaErr = (Math.random() * 2 - 1) * (1 - nv) * 60; }
+    obj += S.iaErr || 0;
+    const izq = obj < j.x - 8 ? 1 : 0, der = obj > j.x + 8 ? 1 : 0;
+    const cy = j.y - 87, salta = b.x > RED.x && Math.abs(b.x - j.x) < 70 && b.y < cy && b.y > cy - 190 && b.vy > -100 && Math.random() < nv * 0.14;
+    mueve(j, 1, izq, der, salta, dt, 300 + nv * 130);
+  }
+
+  /* ---------- dibujo ---------- */
+  const grada = Array.from({ length: 140 }, (_, i) => ({ x: (i % 35) * 28 + (Math.floor(i / 35) % 2) * 14, y: 34 + Math.floor(i / 35) * 24, c: i % 5 }));
+  function fondo(t) {
+    ctx.fillStyle = "#121a2b"; ctx.fillRect(0, 0, W, H);
+    const ca = A.CLUBES[club || "cv"].cam, cr = RIVALES[nivel].cam;
+    for (const g of grada) { ctx.fillStyle = ["#24304a", g.x < 480 ? ca : cr, "#33405c", "#e8dcc8", "#2b3854"][g.c]; ctx.beginPath(); ctx.arc(g.x, g.y + Math.sin(t * 5 + g.x) * (S && S.msgT > 0 ? 3 : 0.5), 10, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 6; i++) { const x = i * 160; if (i % 2 === 0) A.vallaOleo(ctx, x + 2, 130, 156, 26); else { ctx.fillStyle = ["#1E6FD9", "#0B3A80", "#12A39A"][(i - 1) / 2 | 0]; ctx.fillRect(x + 2, 130, 156, 26); ctx.fillStyle = "#fff"; ctx.font = "900 15px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillText(["¡VAMOS CV BAILÉN!", "PABELLÓN 28 DE FEBRERO", "ETERNOS BAILÉN"][(i - 1) / 2 | 0], x + 80, 149); } }
+    ctx.fillStyle = "#d9dde4"; ctx.fillRect(0, 156, W, SUELO - 156);
+    const g = ctx.createLinearGradient(0, SUELO, 0, H); g.addColorStop(0, "#e07a3c"); g.addColorStop(1, "#b85a26"); ctx.fillStyle = g; ctx.fillRect(0, SUELO, W, H - SUELO);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, SUELO, W, 3); ctx.fillRect(RED.x - 160, SUELO, 3, H - SUELO); ctx.fillRect(RED.x + 158, SUELO, 3, H - SUELO);
+  }
+  function red() {
+    ctx.fillStyle = "#333"; ctx.fillRect(RED.x - 3, RED.top - 10, 6, SUELO - RED.top + 10);
+    ctx.fillStyle = "rgba(20,20,20,.45)"; ctx.fillRect(RED.x - RED.w / 2, RED.top, RED.w, 120);
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1; for (let y = RED.top; y < RED.top + 120; y += 10) { ctx.beginPath(); ctx.moveTo(RED.x - RED.w / 2, y); ctx.lineTo(RED.x + RED.w / 2, y); ctx.stroke(); }
+    ctx.fillStyle = "#fff"; ctx.fillRect(RED.x - RED.w / 2 - 1, RED.top - 4, RED.w + 2, 8);
+    ctx.fillStyle = "#D0202E"; ctx.fillRect(RED.x - 2, RED.top - 60, 4, 56); ctx.fillStyle = "#fff"; for (let y = RED.top - 60; y < RED.top - 4; y += 14) ctx.fillRect(RED.x - 2, y, 4, 7);
+  }
+  function pelota(b, t) {
+    ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(b.x, SUELO + 2, R_BAL * (0.5 + b.y / SUELO * 0.6), 4, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.x * 0.03);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, R_BAL, 0, 7); ctx.fill();
+    ctx.fillStyle = "#1E6FD9"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R_BAL, 0, 2.1); ctx.fill(); ctx.fillStyle = "#F2B705"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R_BAL, 2.1, 4.2); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, R_BAL, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  function hud() {
+    const R = RIVALES[nivel];
+    ctx.fillStyle = "rgba(8,8,12,.86)"; A.redondo(ctx, 300, 10, 360, 50, 25); ctx.fill();
+    if (A.ESCUDOS[club]) ctx.drawImage(A.ESCUDOS[club], 312, 15, 40, 40);
+    ctx.fillStyle = R.cam; ctx.beginPath(); ctx.arc(628, 35, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "900 34px 'Big Shoulders Display',Impact"; ctx.fillText(`${S.p[0]}  –  ${S.p[1]}`, 480, 47);
+    ctx.font = "700 10px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.6)"; ctx.fillText(`A ${META} PUNTOS`, 480, 72);
+    ctx.fillStyle = "#F2B705"; ctx.beginPath(); ctx.arc(S.saca === 0 ? 370 : 590, 35, 5, 0, 7); ctx.fill();
+    const j = jug[S.rot[0] % jug.length];
+    ctx.fillStyle = "rgba(8,8,12,.86)"; A.redondo(ctx, 12, 12, 190, 70, 12); ctx.fill();
+    A.retrato(ctx, 46, 47, 26, j, A.CLUBES[club].cam);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "800 18px 'Big Shoulders Display',Impact"; ctx.fillText((j.nombre || "Dorsal " + j.dorsal).toUpperCase().slice(0, 11), 82, 44);
+    ctx.font = "600 11px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.7)"; ctx.fillText(`EN PISTA · ROTACIÓN ${S.rot[0] + 1}`, 82, 62);
+  }
+
+  A.bucle((dt, t) => {
+    L.limpia(); fondo(t); red();
+    if (!S) {
+      const a = jug[0] || A.jugadorDe("cv", 0); A.cabezon(ctx, 260, SUELO, 0.95, { ...a, brazos: 0.9, cara: a.cara, mira: 1 });
+      pelota({ x: 480 + Math.sin(t * 1.4) * 220, y: 250 - Math.abs(Math.cos(t * 2.8)) * 90 }, t); return;
+    }
+    if (S.fase === "espera") { S.espera -= dt; if (S.espera <= 0) S.fase = "juego"; }
+    if (S.fase === "juego" || S.fase === "espera") {
+      mueve(S.j[0], 0, teclas.izq ? 1 : 0, teclas.der ? 1 : 0, teclas.salta, dt, 420);
+      ia(dt);
+      if (S.fase === "juego") { balon(dt); choca(S.j[0], 0); choca(S.j[1], 1); }
+    }
+    if (S.fase === "punto") { S.msgT -= dt; S.b.vy += GB * dt; S.b.x += S.b.vx * dt; S.b.y = Math.min(SUELO - R_BAL, S.b.y + S.b.vy * dt); if (S.msgT <= 0 && S.p[0] < META && S.p[1] < META) saque(); }
+    const a = jug[S.rot[0] % jug.length], r = rivJ[S.rot[1] % rivJ.length];
+    const mira0 = Math.max(-1, Math.min(1, (S.b.x - S.j[0].x) / 200)), mira1 = Math.max(-1, Math.min(1, (S.j[1].x - S.b.x) / 200));
+    A.cabezon(ctx, S.j[0].x, S.j[0].y, 0.95, { ...a, brazos: S.j[0].y < SUELO ? 1 : 0.45, pierna: S.j[0].vx ? Math.sin(t * 16) * 0.6 : 0.1, cara: a.cara, mira: mira0, dir: 1 });
+    A.cabezon(ctx, S.j[1].x, S.j[1].y, 0.95, { ...r, brazos: S.j[1].y < SUELO ? 1 : 0.45, pierna: S.j[1].vx ? Math.sin(t * 16) * 0.6 : 0.1, mira: mira1, dir: -1 });
+    pelota(S.b, t);
+    hud();
+    if (S.fase === "espera" && S.p[0] + S.p[1] === 0) { ctx.font = "700 15px 'Inter Tight',sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText("◀ ▶ moverte · ⤒ saltar (teclado: flechas y espacio)", 480, 510); }
+    if (S.msgT > 0 && S.msg) { ctx.font = "900 52px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.lineWidth = 7; ctx.strokeStyle = "#0b0b0e"; ctx.strokeText(S.msg.toUpperCase(), 480, 250); ctx.fillStyle = "#fff"; ctx.fillText(S.msg.toUpperCase(), 480, 250); if (S.fase !== "punto") S.msgT -= dt; }
+  });
+  menu();
+  window.__voley = { get S() { return S; }, teclas };
+})();
+</script>
+</body>
+</html>

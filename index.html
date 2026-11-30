@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eternos Bailén · Club Atlético Bailén 1808 y Recreativo de Bailén C.F.</title>
-<meta name="description" content="La casa de los dos clubes de Bailén: Club Atlético Bailén 1808 y Recreativo de Bailén C.F. Partidos, escuelas, álbum de cromos que hablan, entrevistas y gOLEO, el juego de fútbol con las caras de los cromos.">
+<title>Eternos Bailén · Todo el deporte de Bailén</title>
+<meta name="description" content="La casa del deporte de Bailén: fútbol, fútbol sala, balonmano, baloncesto, voleibol, atletismo y deporte adaptado. Partidos, escuelas, álbum de cromos que hablan y Eternos Arcade, un videojuego para cada deporte.">
 <meta name="theme-color" content="#0F0F12">
 <link rel="icon" href="img/eternos-marca.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,7 +90,7 @@ nav a:hover::after{transform:scaleX(1)}
 .escudos .infinito{height:42px;filter:none}
 .hero h1{font-size:clamp(4rem,13vw,10.5rem);font-weight:900;line-height:.82;text-shadow:0 10px 40px rgba(0,0,0,.45)}
 .hero h1 .e1{color:var(--hueso)}
-.hero h1 .e2{display:block}
+.hero h1 .e2{display:block;margin-top:.24em}
 .hero h1 .e2 i{font-style:normal;color:var(--cab)}
 .hero h1 .e2 i+i{color:var(--rec-2)}
 .hero .lead{max-width:640px;margin-top:22px;font-size:1.12rem;color:var(--claro)}
@@ -110,6 +110,59 @@ nav a:hover::after{transform:scaleX(1)}
 .cuenta div{border:1px solid var(--hilo);border-radius:3px;padding:6px 10px;text-align:center;min-width:58px}
 .cuenta b{font-family:var(--display);font-size:1.6rem;font-weight:800;display:block;line-height:1;color:var(--hueso)}
 .cuenta span{font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tenue);font-weight:600}
+
+/* ---------- multideporte ---------- */
+.mitades.multi{display:flex}
+.mitades.multi .mitad{flex:1;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 62%,#000) 0%,color-mix(in srgb,var(--c) 26%,#08080a) 75%);transform:skewX(-8deg) scaleX(1.08);border-right:1px solid rgba(0,0,0,.35)}
+.mitades.multi .mitad img{position:absolute;width:150%;max-width:none;left:50%;top:38%;transform:translate(-50%,-50%) skewX(8deg);opacity:.06}
+.escudos.todos{flex-wrap:wrap;justify-content:center;gap:12px 16px;max-width:820px}
+.escudos.todos img{height:64px}
+.escudos.todos img.grande{height:96px}
+.deportes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:30px}
+.deportes button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hilo);background:rgba(15,15,18,.55);color:var(--claro);padding:9px 14px;border-radius:40px;font:600 .74rem/1 var(--texto);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;backdrop-filter:blur(6px)}
+.deportes button i{font-style:normal;font-size:1rem}
+.deportes button:hover{border-color:var(--hueso);color:var(--hueso)}
+.deportes button[aria-pressed=true]{background:var(--hueso);color:var(--tinta);border-color:var(--hueso)}
+.claro .deportes button{background:#fff;border-color:rgba(17,17,20,.18);color:var(--gris)}
+.claro .deportes button[aria-pressed=true]{background:var(--tinta);color:var(--hueso)}
+.sec-head .deportes{justify-content:flex-end;margin-top:0;max-width:640px}
+[data-dep][hidden]{display:none!important}
+.mas-clubes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.mini-club{position:relative;border-radius:6px;overflow:hidden;padding:24px 22px 22px;display:flex;flex-direction:column;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 40%,#141418),#121216 70%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);isolation:isolate}
+.mini-club .agua{position:absolute;right:-30px;bottom:-30px;width:170px;opacity:.08;z-index:-1}
+.mini-club header{display:flex;gap:14px;align-items:center}
+.mini-club header img{height:62px;width:62px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.mini-club h3{font-size:1.55rem}
+.mini-club header small{display:block;margin-top:4px;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#fff);font-weight:700}
+.mini-club p{margin-top:14px;font-size:.92rem;color:rgba(245,241,232,.82)}
+.mini-club .cats-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.mini-club .cats-mini span{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:30px;border:1px solid rgba(245,241,232,.25)}
+.mini-club .acciones{margin-top:auto;padding-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.mini-club .btn{padding:11px 16px;font-size:.68rem}
+.mini-club .btn-c{background:var(--c);color:#fff}
+.prov{position:absolute;top:12px;right:12px;font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);border:1px dashed var(--hilo);border-radius:20px;padding:4px 8px}
+.par .dep{font-size:1.1rem;margin-right:6px}
+
+/* ---------- Eternos Arcade ---------- */
+.arcade-sec{background:#07070A;overflow:hidden}
+.arcade-sec::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 0 calc(100% - 1px),rgba(140,90,255,.14) 0) 0 0/100% 46px,linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(140,90,255,.14) 0) 0 0/46px 100%;-webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%)}
+.arcade-sec .wrap{position:relative}
+.arcade-logo{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.82;font-size:clamp(3.4rem,10vw,7.4rem);letter-spacing:.01em}
+.arcade-logo span{display:block;color:transparent;-webkit-text-stroke:2px #F5F1E8;text-shadow:0 0 24px rgba(160,110,255,.55)}
+.arcade-logo b{display:block;background:linear-gradient(90deg,#F2B705,#E8394A 30%,#8A4FD8 55%,#1E6FD9 78%,#12A39A);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.arcade-intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
+.arcade-intro p{color:var(--claro);max-width:520px}
+.maquinas{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.maquina{position:relative;border-radius:10px 10px 6px 6px;padding:16px 14px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#000),#0d0d11 62%);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);text-decoration:none;color:var(--hueso);display:flex;flex-direction:column;gap:10px;transition:transform .3s,box-shadow .3s}
+.maquina:hover{transform:translateY(-6px);box-shadow:0 18px 40px color-mix(in srgb,var(--c) 40%,transparent)}
+.maquina .pant{aspect-ratio:4/3;border-radius:6px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 35%,#111),#050507 80%);display:grid;place-items:center;font-size:3rem;box-shadow:inset 0 0 0 3px #000,inset 0 0 30px rgba(0,0,0,.8);position:relative;overflow:hidden}
+.maquina .pant::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px)}
+.maquina b{font-family:var(--display);font-weight:800;font-size:1.5rem;text-transform:uppercase;line-height:1}
+.maquina small{font-size:.74rem;color:var(--claro);line-height:1.35}
+.maquina .jugar{margin-top:auto;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 50%,#fff)}
+.liga-cta{margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border:1px solid rgba(160,110,255,.35);border-radius:6px;padding:20px 24px;background:rgba(138,79,216,.08)}
+.liga-cta b{font-family:var(--display);font-size:1.6rem;text-transform:uppercase}
+.liga-cta span{color:var(--claro);font-size:.92rem;display:block}
 
 /* ---------- cinta ---------- */
 .cinta{background:var(--noche-2);overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--hilo)}
@@ -182,8 +235,11 @@ nav a:hover::after{transform:scaleX(1)}
 .escuelas{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .escuela{background:#fff;border-radius:6px;overflow:hidden;border:1px solid var(--hueso-2)}
 .escuela>header{display:flex;align-items:center;gap:14px;padding:20px 24px;color:#fff}
+.escuela>header{background:var(--c)}
 .escuela.cab>header{background:var(--cab-negro);color:var(--cab)}
 .escuela.rec>header{background:var(--rec)}
+.escuela>header img{width:48px;object-fit:contain}
+.escuela .btn{background:var(--c);color:#fff}
 .escuela>header img{height:48px}
 .escuela>header h3{font-size:1.8rem}
 .escuela ul{list-style:none}
@@ -358,6 +414,10 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
   .oleo .txt{padding:36px}
   .pie{grid-template-columns:1fr 1fr}
   .equipos{grid-template-columns:1fr 1fr}
+  .mas-clubes{grid-template-columns:1fr 1fr}
+  .maquinas{grid-template-columns:repeat(3,1fr)}
+  .arcade-intro{grid-template-columns:1fr}
+  .sec-head .deportes{justify-content:flex-start}
 }
 @media (max-width:620px){
   .wrap{padding:0 16px}
@@ -383,6 +443,12 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
   .clasif{grid-template-columns:auto 1fr;padding:18px}
   .clasif .btn{grid-column:1/-1}
   .equipos{grid-template-columns:1fr}
+  .mas-clubes{grid-template-columns:1fr}
+  .maquinas{grid-template-columns:1fr 1fr}
+  .escudos.todos img{height:44px}
+  .escudos.todos img.grande{height:66px}
+  .deportes button{padding:8px 11px;font-size:.66rem}
+  .mitades.multi{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
   .cromos{grid-template-columns:repeat(2,1fr);gap:14px}
   .album-top{padding:14px 16px;gap:12px}
   .album-top h3{font-size:1.5rem}
@@ -409,7 +475,7 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
 
 <header class="top">
   <div class="wrap">
-    <a class="marca" href="#inicio"><img src="img/eternos-marca.svg" alt=""><span><b>Eternos Bailén</b><small>Dos clubes · un pueblo</small></span></a>
+    <a class="marca" href="#inicio"><img src="img/eternos-marca.svg" alt=""><span><b>Eternos Bailén</b><small>Todo el deporte · un pueblo</small></span></a>
     <nav>
       <button class="burger" aria-label="Abrir menú" onclick="this.nextElementSibling.classList.toggle('abierto')">☰</button>
       <ul onclick="if(event.target.tagName==='A')this.classList.remove('abierto')">
@@ -417,7 +483,7 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
         <li><a href="#partidos">Partidos</a></li>
         <li><a href="#escuelas">Escuelas</a></li>
         <li><a href="#cromos">Cromos</a></li>
-        <li><a href="juego.html">⚽ gOLEO</a></li>
+        <li><a href="arcade.html">🕹️ Arcade</a></li>
         <li><a href="#entrevistas">Entrevistas</a></li>
         <li><a href="#patrocinio">Colabora</a></li>
       </ul>
@@ -426,24 +492,35 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
 </header>
 
 <section class="hero" id="inicio">
-  <div class="mitades" aria-hidden="true">
-    <div class="mitad cab"><img class="esc-fondo" src="img/clubes/cab.png" alt=""></div>
-    <div class="mitad rec"><img class="esc-fondo" src="img/clubes/recreativo.png" alt=""></div>
-    <div class="franja-centro"></div>
+  <div class="mitades multi" aria-hidden="true">
+    <div class="mitad" style="--c:#F2B705"><img src="img/clubes/cab.png" alt=""></div>
+    <div class="mitad" style="--c:#D0202E"><img src="img/clubes/recreativo.png" alt=""></div>
+    <div class="mitad" style="--c:#12A39A"><img src="img/clubes/fs2008.svg" alt=""></div>
+    <div class="mitad" style="--c:#1E8A4C"><img src="img/clubes/balonmano.png" alt=""></div>
+    <div class="mitad" style="--c:#7D1A3A"><img src="img/clubes/ub.png" alt=""></div>
+    <div class="mitad" style="--c:#1E6FD9"><img src="img/clubes/voleibol.svg" alt=""></div>
+    <div class="mitad" style="--c:#F07A1A"><img src="img/clubes/atletismo.svg" alt=""></div>
+    <div class="mitad" style="--c:#8A4FD8"><img src="img/clubes/aliup.svg" alt=""></div>
   </div>
   <div class="wrap">
-    <div class="escudos">
-      <img src="img/clubes/cab.png" alt="Escudo del Club Atlético Bailén 1808">
-      <img class="infinito" src="img/eternos-marca.svg" alt="">
-      <img src="img/clubes/recreativo.png" alt="Escudo del Recreativo de Bailén C.F.">
+    <div class="escudos todos">
+      <img class="grande" src="img/clubes/cab.png" alt="Club Atlético Bailén 1808">
+      <img class="grande" src="img/clubes/recreativo.png" alt="Recreativo de Bailén C.F.">
+      <img src="img/clubes/fs2008.svg" alt="CD Bailén 2008 Fútbol Sala">
+      <img src="img/clubes/balonmano.png" alt="Club Balonmano Bailén">
+      <img src="img/clubes/ub.png" alt="Unión Baloncesto Bailén">
+      <img src="img/clubes/voleibol.svg" alt="Club Voleibol Bailén">
+      <img src="img/clubes/atletismo.svg" alt="Club Atletismo Bailén">
+      <img src="img/clubes/aliup.svg" alt="Ali Up Bailén">
     </div>
     <h1><span class="e1">Eternos</span><span class="e2"><i>Bai</i><i>lén</i></span></h1>
-    <p class="lead">El amarillo y negro del Club Atlético Bailén 1808 y el rojo del Recreativo de Bailén C.F. Dos escudos, dos aficiones y un mismo pueblo que vive el fútbol cada fin de semana.</p>
+    <p class="lead">Fútbol, fútbol sala, balonmano, baloncesto, voleibol, atletismo y deporte adaptado. Ocho clubes, cientos de chavales y un mismo pueblo que no para de competir cada fin de semana.</p>
     <div class="btns">
       <a class="btn btn-cab" href="#cromos">Abrir el álbum</a>
-      <a class="btn btn-rec" href="juego.html">⚽ Jugar a gOLEO</a>
+      <a class="btn btn-rec" href="arcade.html">🕹️ Eternos Arcade</a>
       <a class="btn btn-linea" href="#partidos">Partidos</a>
     </div>
+    <div class="deportes" role="group" aria-label="Elige deporte" data-selector></div>
     <aside class="derbi" id="destacado" aria-live="polite"></aside>
   </div>
 </section>
@@ -451,13 +528,21 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
 <div class="cinta" aria-label="Con la colaboración de Oleo Telecom">
   <div class="pista">
     <span><img src="img/patrocinadores/oleo-blanco.svg" alt="Oleo Telecom"> Con el deporte base de Bailén</span>
-    <span>Club Atlético Bailén 1808 · Primera Andaluza</span>
-    <span>Recreativo de Bailén C.F. · Segunda Andaluza</span>
-    <span>Álbum de cromos que hablan</span>
+    <span>⚽ Atlético Bailén 1808 · Recreativo de Bailén</span>
+    <span>🥅 Bailén 2008 Fútbol Sala</span>
+    <span>🤾 Balonmano Bailén</span>
+    <span>🏀 Unión Baloncesto Bailén</span>
+    <span>🏐 CV Bailén</span>
+    <span>🏃 Atletismo Bailén</span>
+    <span>💜 Ali Up Bailén</span>
     <span><img src="img/patrocinadores/oleo-blanco.svg" alt="Oleo Telecom"> Con el deporte base de Bailén</span>
-    <span>Club Atlético Bailén 1808 · Primera Andaluza</span>
-    <span>Recreativo de Bailén C.F. · Segunda Andaluza</span>
-    <span>Álbum de cromos que hablan</span>
+    <span>⚽ Atlético Bailén 1808 · Recreativo de Bailén</span>
+    <span>🥅 Bailén 2008 Fútbol Sala</span>
+    <span>🤾 Balonmano Bailén</span>
+    <span>🏀 Unión Baloncesto Bailén</span>
+    <span>🏐 CV Bailén</span>
+    <span>🏃 Atletismo Bailén</span>
+    <span>💜 Ali Up Bailén</span>
   </div>
 </div>
 
@@ -465,11 +550,11 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
 <section class="sec" id="clubes">
   <div class="wrap">
     <div class="sec-head revela">
-      <div><span class="kicker">Los clubes</span><h2>Dos escudos,<br><em>un pueblo</em></h2></div>
-      <p>Cada club con su historia, sus colores y su gente. Aquí los dos tienen su casa, sus cromos y su sitio en el juego.</p>
+      <div><span class="kicker">Los clubes</span><h2>Ocho escudos,<br><em>un pueblo</em></h2></div>
+      <div class="deportes" role="group" aria-label="Filtrar clubes por deporte" data-selector></div>
     </div>
     <div class="clubes revela">
-      <article class="club cab">
+      <article class="club cab" data-dep="futbol">
         <img class="marca-agua" src="img/clubes/cab.png" alt="">
         <header><img src="img/clubes/cab.png" alt="Escudo del Club Atlético Bailén 1808"><div><h3>Club Atlético<br>Bailén 1808</h3><small>Primera Andaluza · Temporada 26/27</small></div></header>
         <div class="colores"><i style="background:#F2B705"></i><i style="background:#1E1E1E"></i> Amarillo y negro</div>
@@ -478,7 +563,7 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
         <div class="cats-mini" data-club="cab"></div>
         <div class="acciones"><a class="btn btn-cab" href="#cromos" data-filtra="cab">Sus cromos</a><a class="btn btn-linea" href="https://www.facebook.com/atleticobailen1808" target="_blank" rel="noopener">Facebook</a></div>
       </article>
-      <article class="club rec">
+      <article class="club rec" data-dep="futbol">
         <img class="marca-agua" src="img/clubes/recreativo.png" alt="">
         <header><img src="img/clubes/recreativo.png" alt="Escudo del Recreativo de Bailén C.F."><div><h3>Recreativo<br>de Bailén C.F.</h3><small>Segunda Andaluza · Temporada 26/27</small></div></header>
         <div class="colores"><i style="background:#D0202E"></i><i style="background:#1F3A8A"></i> Rojo y azul</div>
@@ -488,9 +573,10 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
         <div class="acciones"><a class="btn btn-oscuro" href="#cromos" data-filtra="rec">Sus cromos</a><a class="btn btn-linea" href="https://www.facebook.com/profile.php?id=100009850185217" target="_blank" rel="noopener">Facebook</a></div>
       </article>
     </div>
+    <div class="mas-clubes revela" id="mas-clubes"></div>
     <div class="historia-1808 revela">
       <b>1808</b>
-      <p>El año de la Batalla de Bailén está en el escudo del Atlético y en el nombre del estadio del pueblo, el 19 de Julio. Por eso esta web se llama <strong>Eternos</strong>: hay cosas en Bailén que no pasan nunca, y el fútbol es una de ellas.</p>
+      <p>El año de la Batalla de Bailén está en el escudo del Atlético y en el nombre del estadio del pueblo, el 19 de Julio. Por eso esta web se llama <strong>Eternos</strong>: hay cosas en Bailén que no pasan nunca, y el deporte es una de ellas.</p>
     </div>
   </div>
 </section>
@@ -499,20 +585,16 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
 <section class="sec par-sec" id="partidos">
   <div class="wrap">
     <div class="sec-head revela">
-      <div><span class="kicker">Este fin de semana</span><h2>Parti<em>dos</em></h2></div>
-      <div class="filtros" role="group" aria-label="Filtrar partidos por club">
-        <button aria-pressed="true" data-p="todos">Todos</button>
-        <button aria-pressed="false" data-p="cab"><img src="img/clubes/cab.png" alt="">Atlético</button>
-        <button aria-pressed="false" data-p="rec"><img src="img/clubes/recreativo.png" alt="">Recreativo</button>
-      </div>
+      <div><span class="kicker">Agenda de Bailén</span><h2>Parti<em>dos</em></h2></div>
+      <div class="deportes" role="group" aria-label="Filtrar partidos por deporte" data-selector></div>
     </div>
     <div class="partidos revela" id="lista-partidos"></div>
-    <div class="clasif revela">
+    <div class="clasif revela" data-dep="futbol">
       <img src="img/clubes/cab.png" alt="">
       <div><b>12º · 15 pts</b><p>Club Atlético Bailén 1808 en Primera Andaluza tras la jornada 13. Por detrás de CD Villanueva (16) y por delante de UD Cazorla (12).</p></div>
       <a class="btn btn-cab" href="https://www.facebook.com/atleticobailen1808" target="_blank" rel="noopener">Ver en Facebook</a>
     </div>
-    <p class="nota">Partidos sacados de las publicaciones de cada club. Horarios sujetos a cambios de la Delegación de Jaén de la RFAF. Cada club puede ir actualizando su agenda.</p>
+    <p class="nota">Partidos sacados de las publicaciones de cada club y de las federaciones. Horarios sujetos a cambios. Cada club puede ir actualizando su agenda.</p>
   </div>
 </section>
 
@@ -521,10 +603,10 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
   <div class="wrap">
     <div class="sec-head revela">
       <div><span class="kicker">Escuelas y equipos</span><h2>De la cantera<br>al <em>primer equipo</em></h2></div>
-      <p>Todas las categorías de los dos clubes. Si tu hijo o hija quiere jugar, escribe a su club y te cuentan horarios y cómo apuntarse.</p>
+      <div><p>Todas las categorías de todos los clubes. Si tu hijo o hija quiere probar un deporte, escribe al club y te cuentan horarios y cómo apuntarse.</p><div class="deportes" role="group" aria-label="Filtrar escuelas por deporte" data-selector style="justify-content:flex-start;margin-top:18px"></div></div>
     </div>
     <div class="escuelas revela" id="escuelas-lista"></div>
-    <div class="gratis revela"><b>Todo digital, cero coste</b><span>El álbum, los cromos que hablan y gOLEO son gratis para todas las familias. Sin sobres de papel, sin pagar nada.</span></div>
+    <div class="gratis revela"><b>Todo digital, cero coste</b><span>El álbum, los cromos que hablan y los juegos del Arcade son gratis para todas las familias. Sin sobres de papel, sin pagar nada.</span></div>
   </div>
 </section>
 
@@ -534,15 +616,11 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
     <div class="sec-head revela">
       <div><span class="kicker">Temporada 2026/27</span><h2>El álbum<br><em>de cromos</em></h2></div>
       <div>
-        <p>Cada equipo de los dos clubes tiene su página. Ábrela y encontrarás el cromo de cada jugador y jugadora, como los de toda la vida.</p>
+        <p>Cada equipo de cada club tiene su página. Ábrela y encontrarás el cromo de cada jugador y jugadora, como los de toda la vida.</p>
         <span class="video-pista"><i>▶</i> Los cromos con este sello hablan: púlsalos y el jugador se presenta en vídeo.</span>
       </div>
     </div>
-    <div class="filtros album-filtros revela" role="group" aria-label="Filtrar equipos por club">
-      <button aria-pressed="true" data-a="todos">Todos</button>
-      <button aria-pressed="false" data-a="cab"><img src="img/clubes/cab.png" alt="">Atlético</button>
-      <button aria-pressed="false" data-a="rec"><img src="img/clubes/recreativo.png" alt="">Recreativo</button>
-    </div>
+    <div class="deportes album-filtros revela" role="group" aria-label="Filtrar equipos por deporte" data-selector style="justify-content:flex-start"></div>
     <div class="equipos revela" id="equipos"></div>
     <a class="mialbum-cta revela" href="mialbum.html">
       <span class="mc-sobre" aria-hidden="true"><img src="img/eternos-marca.svg" alt=""></span>
@@ -581,12 +659,30 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
   </div>
 </section>
 
+<!-- ============ ETERNOS ARCADE ============ -->
+<section class="sec arcade-sec" id="arcade">
+  <div class="wrap">
+    <div class="arcade-intro revela">
+      <h2 class="arcade-logo"><span>Eternos</span><b>Arcade</b></h2>
+      <div><span class="kicker">Un juego para cada deporte</span><p style="margin-top:16px">Cinco máquinas recreativas con los colores de cada club de Bailén. Elige tu equipo, juega y suma medallas para tu club en la Liga Eternos.</p><div class="btns" style="margin-top:22px"><a class="btn btn-cab" href="arcade.html">🕹️ Entrar al Arcade</a></div></div>
+    </div>
+    <div class="maquinas revela">
+      <a class="maquina" style="--c:#4a8a3a" href="juego.html"><div class="pant">⚽</div><b>gOLEO</b><small>Fútbol 5 contra 5 con las caras de los cromos. Atlético, Recre y Bailén 2008.</small><span class="jugar">Jugar →</span></a>
+      <a class="maquina" style="--c:#1E8A4C" href="balonmano.html"><div class="pant">🤾</div><b>Siete Metros</b><small>Tanda de 7 metros: lanzas tú y luego te pones bajo palos.</small><span class="jugar">Jugar →</span></a>
+      <a class="maquina" style="--c:#7D1A3A" href="baloncesto.html"><div class="pant">🏀</div><b>Triple 28F</b><small>Concurso de triples en el Pabellón 28 de Febrero. UB y Ali Up.</small><span class="jugar">Jugar →</span></a>
+      <a class="maquina" style="--c:#1E6FD9" href="voleibol.html"><div class="pant">🏐</div><b>Cabezones en la Red</b><small>Voleibol uno contra uno con física de cabezón.</small><span class="jugar">Jugar →</span></a>
+      <a class="maquina" style="--c:#F07A1A" href="atletismo.html"><div class="pant">🏃</div><b>Bailén Corre</b><small>San Silvestre de noche, Carrera de Zocueca y pista: 100 m y longitud.</small><span class="jugar">Jugar →</span></a>
+    </div>
+    <div class="liga-cta revela"><div><b>🏅 Liga Eternos</b><span>Cada victoria suma medallas para tu club. ¿Qué deporte de Bailén manda en tu móvil?</span></div><a class="btn btn-linea" href="arcade.html#liga">Ver la clasificación</a></div>
+  </div>
+</section>
+
 <!-- ============ ENTREVISTAS ============ -->
 <section class="sec vest" id="entrevistas">
   <div class="wrap">
     <div class="sec-head revela">
       <div><span class="kicker">Entrevistas</span><h2>Vestuario<br><em>abierto</em></h2></div>
-      <p>Las voces de los dos clubes, de los veteranos a los que acaban de llegar. Grandes y pequeños tienen micro.</p>
+      <p>Las voces de todos los clubes, de los veteranos a los que acaban de llegar. Grandes y pequeños tienen micro.</p>
     </div>
 
     <div class="tabs" role="tablist">
@@ -698,7 +794,7 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
       <div class="txt">
         <span class="kicker">Con la cantera</span>
         <h2>Oleo Telecom<br>juega en Bailén</h2>
-        <p>Somos de aquí y queremos que los niños y niñas de los dos clubes sigan creciendo con un balón en los pies. Telefonía, fibra y energía de la tierra, para la gente de la tierra.</p>
+        <p>Somos de aquí y queremos que los niños y niñas de Bailén sigan creciendo con el deporte, sea cual sea el suyo. Telefonía, fibra y energía de la tierra, para la gente de la tierra.</p>
       </div>
       <div class="logo"><img src="img/patrocinadores/oleo-color.svg" alt="Logotipo de Oleo Telecom"></div>
     </div>
@@ -709,24 +805,58 @@ footer{background:var(--fondo-pie);color:var(--claro);padding:76px 0 30px;border
   <div class="wrap">
     <div class="pie">
       <div>
-        <a class="marca" href="#inicio"><img src="img/eternos-marca.svg" alt=""><span><b>Eternos Bailén</b><small>Dos clubes · un pueblo</small></span></a>
-        <div class="escudos-pie"><img src="img/clubes/cab.png" alt="Club Atlético Bailén 1808"><img src="img/clubes/recreativo.png" alt="Recreativo de Bailén C.F."></div>
+        <a class="marca" href="#inicio"><img src="img/eternos-marca.svg" alt=""><span><b>Eternos Bailén</b><small>Todo el deporte · un pueblo</small></span></a>
+        <div class="escudos-pie" style="flex-wrap:wrap"><img src="img/clubes/cab.png" alt="" style="height:40px"><img src="img/clubes/recreativo.png" alt="" style="height:40px"><img src="img/clubes/fs2008.svg" alt="" style="height:40px"><img src="img/clubes/balonmano.png" alt="" style="height:40px"><img src="img/clubes/ub.png" alt="" style="height:40px"><img src="img/clubes/voleibol.svg" alt="" style="height:40px"><img src="img/clubes/atletismo.svg" alt="" style="height:40px"><img src="img/clubes/aliup.svg" alt="" style="height:40px"></div>
       </div>
-      <div><h4>La web</h4><ul><li><a href="#partidos">Partidos</a></li><li><a href="#escuelas">Escuelas</a></li><li><a href="#cromos">Álbum de cromos</a></li><li><a href="juego.html">gOLEO</a></li></ul></div>
-      <div><h4>Los clubes</h4><ul><li><a href="https://www.facebook.com/atleticobailen1808" target="_blank" rel="noopener">Club Atlético Bailén 1808</a></li><li><a href="https://www.facebook.com/profile.php?id=100009850185217" target="_blank" rel="noopener">Recreativo de Bailén C.F.</a></li></ul></div>
+      <div><h4>La web</h4><ul><li><a href="#partidos">Partidos</a></li><li><a href="#escuelas">Escuelas</a></li><li><a href="#cromos">Álbum de cromos</a></li><li><a href="arcade.html">Eternos Arcade</a></li><li><a href="juego.html">gOLEO</a></li></ul></div>
+      <div><h4>Los clubes</h4><ul><li><a href="https://www.facebook.com/atleticobailen1808" target="_blank" rel="noopener">Club Atlético Bailén 1808</a></li><li><a href="https://www.facebook.com/profile.php?id=100009850185217" target="_blank" rel="noopener">Recreativo de Bailén C.F.</a></li><li>CD Bailén 2008 FS</li><li>Club Balonmano Bailén</li><li>Unión Baloncesto Bailén</li><li>Club Voleibol Bailén</li><li>Club Atletismo Bailén</li><li>Ali Up Bailén</li></ul></div>
       <div><h4>Colabora</h4><div class="oleo-pie"><img src="img/patrocinadores/oleo-color.svg" alt="Oleo Telecom"></div></div>
     </div>
-    <div class="legal"><span>© 2026 Eternos Bailén · Club Atlético Bailén 1808 y Recreativo de Bailén C.F.</span><span>Escudos e información: páginas oficiales de cada club · Web hecha con Oleo Telecom</span></div>
+    <div class="legal"><span>© 2026 Eternos Bailén · Todo el deporte de Bailén</span><span>Escudos e información: páginas oficiales de cada club. Los escudos marcados como provisionales se cambiarán por los oficiales · Web hecha con Oleo Telecom</span></div>
   </div>
 </footer>
 
 <script src="cromos-render.js?v=3"></script>
-<script src="demo.js?v=7"></script>
+<script src="demo.js?v=8"></script>
 <script>
 const CLUBES = {
-  cab: { nombre: "Club Atlético Bailén 1808", corto: "Atlético", color: "#F2B705", escudo: "img/clubes/cab.png", fb: "https://www.facebook.com/atleticobailen1808" },
-  rec: { nombre: "Recreativo de Bailén C.F.", corto: "Recreativo", color: "#D0202E", escudo: "img/clubes/recreativo.png", fb: "https://www.facebook.com/profile.php?id=100009850185217" },
+  cab: { nombre: "Club Atlético Bailén 1808", corto: "Atlético", deporte: "futbol", color: "#F2B705", escudo: "img/clubes/cab.png", fb: "https://www.facebook.com/atleticobailen1808", re: /^(CAB|Club Atlético Bailén)/ },
+  rec: { nombre: "Recreativo de Bailén C.F.", corto: "Recreativo", deporte: "futbol", color: "#D0202E", escudo: "img/clubes/recreativo.png", fb: "https://www.facebook.com/profile.php?id=100009850185217", re: /^Recreativo de Bailén/ },
+  fs:  { nombre: "CD Bailén 2008 Fútbol Sala", corto: "Bailén 2008", deporte: "futsal", color: "#12A39A", escudo: "img/clubes/fs2008.svg", prov: true, juego: "juego.html", re: /Bailén 2008/,
+         txt: "Fútbol sala en Tercera División. Y además el Bailén 2008 también salta a la pista en gOLEO." },
+  bm:  { nombre: "Club Balonmano Bailén", corto: "Balonmano Bailén", deporte: "balonmano", color: "#1E8A4C", escudo: "img/clubes/balonmano.png", juego: "balonmano.html", re: /^Balonmano Bailén/,
+         txt: "De prebenjamín a juvenil, chicos y chicas, en el Pabellón 28 de Febrero. Su benjamín femenino llegó a ser campeón de Andalucía." },
+  ub:  { nombre: "Unión Baloncesto Bailén", corto: "UB Bailén", deporte: "baloncesto", color: "#7D1A3A", escudo: "img/clubes/ub.png", juego: "baloncesto.html", re: /^(UB Bailén|CPD Bailén)/,
+         txt: "También conocido como C.P.D. Bailén. Senior masculino en Liga Provincial con Clínica Dental Bailén y cantera infantil mixta." },
+  cv:  { nombre: "Club Voleibol Bailén", corto: "CV Bailén", deporte: "voleibol", color: "#1E6FD9", escudo: "img/clubes/voleibol.svg", prov: true, juego: "voleibol.html", re: /^CV Bailén/,
+         txt: "Campeones de la Copa Jaén y de la Liga Provincial en la temporada 23/24." },
+  at:  { nombre: "Club Atletismo Bailén", corto: "Atletismo Bailén", deporte: "atletismo", color: "#F07A1A", escudo: "img/clubes/atletismo.svg", prov: true, juego: "atletismo.html", re: /^Atletismo Bailén/,
+         txt: "Ruta, cross y pista. Bailén corre dos fechas grandes: la San Silvestre y la Carrera del Santuario de Zocueca." },
+  au:  { nombre: "Ali Up Bailén", corto: "Ali Up", deporte: "adaptado", color: "#8A4FD8", escudo: "img/clubes/aliup.svg", prov: true, juego: "baloncesto.html", re: /^Ali Up/,
+         txt: "Deporte adaptado desde 2013: nueve títulos andaluces de baloncesto y también fútbol 7, fútbol sala, atletismo, petanca y cross." },
 };
+const DEPORTES = [["todos","Todo","∞"],["futbol","Fútbol","⚽"],["futsal","Fútbol sala","🥅"],["balonmano","Balonmano","🤾"],["baloncesto","Baloncesto","🏀"],["voleibol","Voleibol","🏐"],["atletismo","Atletismo","🏃"],["adaptado","Adaptado","💜"]];
+const NOMBRE_DEP = Object.fromEntries(DEPORTES.map(([d, n, i]) => [d, n]));
+const ICONO_DEP = Object.fromEntries(DEPORTES.map(([d, n, i]) => [d, i]));
+let deporteActual = "todos";
+document.querySelectorAll("[data-selector]").forEach(g => g.innerHTML = DEPORTES.map(([d, n, i]) => `<button type="button" data-d="${d}" aria-pressed="${d === "todos"}"><i>${i}</i>${n}</button>`).join(""));
+function ponDeporte(d){
+  deporteActual = d;
+  document.querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d));
+  document.querySelectorAll("[data-dep]").forEach(el => el.hidden = d !== "todos" && el.dataset.dep !== d);
+  if (typeof pintaPartidos === "function") pintaPartidos(d);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) ponDeporte(b.dataset.d); });
+
+/* tarjetas del resto de clubes */
+document.getElementById("mas-clubes").innerHTML = Object.entries(CLUBES).filter(([c]) => c !== "cab" && c !== "rec").map(([c, C]) => `
+  <article class="mini-club" style="--c:${C.color}" data-dep="${C.deporte}">
+    <img class="agua" src="${C.escudo}" alt="">${C.prov ? '<span class="prov" title="Hasta tener el escudo oficial del club">Escudo provisional</span>' : ""}
+    <header><img src="${C.escudo}" alt="Escudo de ${C.nombre}"><div><h3>${C.nombre}</h3><small>${ICONO_DEP[C.deporte]} ${NOMBRE_DEP[C.deporte]}</small></div></header>
+    <p>${C.txt}</p>
+    <div class="cats-mini" data-club="${c}"></div>
+    <div class="acciones"><a class="btn btn-c" href="#cromos" data-d="${C.deporte}">Sus cromos</a><a class="btn btn-linea" href="${C.juego}">🕹️ Jugar</a></div>
+  </article>`).join("");
 
 /* ===== Álbum de cromos (los datos se gestionan desde club.html) ===== */
 (async function(){
@@ -737,17 +867,18 @@ const CLUBES = {
   if (window.Demo && Demo.activo) EQUIPOS = Demo.rellena(EQUIPOS);
 
   // categorías en las tarjetas de cada club y en Escuelas
-  for (const c of ["cab", "rec"]) {
+  for (const c of Object.keys(CLUBES)) {
     const eqs = EQUIPOS.filter(e => e.club === c);
     const mini = document.querySelector(`.cats-mini[data-club="${c}"]`);
     if (mini) mini.innerHTML = eqs.map(e => `<span>${esc(e.nombre)}</span>`).join("");
   }
-  document.getElementById("escuelas-lista").innerHTML = ["cab", "rec"].map(c => {
+  document.getElementById("escuelas-lista").innerHTML = Object.keys(CLUBES).map(c => {
     const C = CLUBES[c], eqs = EQUIPOS.filter(e => e.club === c);
-    return `<article class="escuela ${c}">
+    if (!eqs.length) return "";
+    return `<article class="escuela ${c}" style="--c:${C.color}" data-dep="${C.deporte}">
       <header><img src="${C.escudo}" alt=""><h3>${C.nombre}</h3></header>
       <ul>${eqs.map(e => `<li><div><b>${esc(e.nombre)}</b><small>${esc(e.categoria)}</small></div><span>${esc(e.edad)}</span></li>`).join("")}</ul>
-      <div class="ins"><p>Inscripciones 2026/27: escribe al club y te cuentan horarios y equipación.</p><a class="btn" href="${C.fb}" target="_blank" rel="noopener">Escribir al club</a></div>
+      <div class="ins"><p>Inscripciones 2026/27: ${C.fb ? "escribe al club y te cuentan horarios y equipación." : "pregunta en el club por horarios y equipación."}</p>${C.fb ? `<a class="btn" href="${C.fb}" target="_blank" rel="noopener">Escribir al club</a>` : ""}</div>
     </article>`;
   }).join("");
 
@@ -758,20 +889,14 @@ const CLUBES = {
 
   document.getElementById("equipos").innerHTML = EQUIPOS.map((eq, i) => {
     const t = total(eq), c = cuenta(eq);
-    return `<button class="equipo" style="--c:${eq.color}" data-eq="${eq.id}" data-club="${eq.club}" aria-label="Abrir el álbum de ${esc(eq.nombre)} del ${esc((CLUBES[eq.club] || {}).corto || "")}">
+    return `<button class="equipo" style="--c:${eq.color}" data-eq="${eq.id}" data-club="${eq.club}" data-dep="${eq.deporte || "futbol"}" aria-label="Abrir el álbum de ${esc(eq.nombre)} del ${esc((CLUBES[eq.club] || {}).corto || "")}">
       <div class="marco">${fotoEquipo(eq)}<span class="num"><img src="${escudo(eq)}" alt="">Nº ${String(i + 1).padStart(2, "0")}</span><span class="franja-eq"><small>${esc((CLUBES[eq.club] || {}).nombre || "")}</small>${esc(eq.nombre)}</span></div>
       <div class="pie-eq"><span>${esc(eq.edad)} · ${c}/${t} cromos</span><span class="abrir">Abrir álbum →</span></div>
       <div class="barra"><i style="width:${t ? c / t * 100 : 0}%"></i></div>
     </button>`;
   }).join("");
 
-  const filtraAlbum = club => {
-    document.querySelectorAll("[data-a]").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === club));
-    document.querySelectorAll(".equipo").forEach(b => b.hidden = club !== "todos" && b.dataset.club !== club);
-  };
-  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => filtraAlbum(b.dataset.a));
-  document.querySelectorAll("[data-filtra]").forEach(a => a.addEventListener("click", () => filtraAlbum(a.dataset.filtra)));
-
+  ponDeporte(deporteActual);
   const dlg = document.getElementById("album");
   const vdlg = document.getElementById("video-dlg");
   let eqAbierto = null;
@@ -788,7 +913,7 @@ const CLUBES = {
       <div class="album-body">
         <div class="album-plantilla">${fotoEquipo(eq, true)}</div>
         <div class="progreso"><span>${c} de ${t} cromos</span><div class="barra"><i style="width:${t ? c / t * 100 : 0}%"></i></div><span>${t ? Math.round(c / t * 100) : 0}%</span></div>
-        ${eq.menores ? `<div class="aviso-menores">🔒 Equipo de menores: cada cromo solo aparece cuando su familia ha firmado la autorización. Mostramos únicamente el nombre de pila.</div>` : ""}
+        ${eq.menores ? `<div class="aviso-menores">🔒 Cada cromo de este equipo solo aparece cuando hay una autorización firmada (de la familia, en el caso de menores). Mostramos únicamente el nombre de pila.</div>` : ""}
         ${nVideos ? `<p class="leyenda">▶ ${nVideos === 1 ? "Hay 1 cromo con vídeo" : `Hay ${nVideos} cromos con vídeo`}. Púlsalo para verlo.</p>` : ""}
         <div class="cromos">${huecos.map((j, k) => cromo(eq, j, k)).join("")}</div>
       </div>`;
@@ -827,46 +952,64 @@ const CLUBES = {
    club = "cab" | "rec" (el equipo nuestro) · local/visitante tal cual el cartel
    gl/gv = goles del local / visitante cuando se sepan */
 const PARTIDOS = [
-  { club:"cab", cat:"Infantil",       fecha:"2026-11-28", hora:"17:00", local:"Atlético de Porcuna CF", visitante:"CAB Infantil" },
-  { club:"cab", cat:"Juvenil A",      fecha:"2026-11-28", hora:"17:00", local:"Recreativo de Bailén A", visitante:"CAB Juvenil A", derbi:true },
-  { club:"cab", cat:"Juvenil B",      fecha:"2026-11-28", hora:"18:00", local:"CAB Juvenil B",          visitante:"Sporting La Carolina" },
-  { club:"cab", cat:"Alevín",         fecha:"2026-11-28", hora:"",      local:"CAB Alevín",             visitante:"CD Jabalquinto" },
-  { club:"cab", cat:"Primer equipo",  fecha:"2026-11-29", hora:"18:00", local:"CD Olympic Jaén",        visitante:"Club Atlético Bailén 1808" },
+  { club:"cab", cat:"Infantil",           fecha:"2026-11-28", hora:"17:00", local:"Atlético de Porcuna CF", visitante:"CAB Infantil" },
+  { club:"cab", cat:"Juvenil A",          fecha:"2026-11-28", hora:"17:00", local:"Recreativo de Bailén A", visitante:"CAB Juvenil A", derbi:true },
+  { club:"cab", cat:"Juvenil B",          fecha:"2026-11-28", hora:"18:00", local:"CAB Juvenil B",          visitante:"Sporting La Carolina" },
+  { club:"cab", cat:"Alevín",             fecha:"2026-11-28", hora:"",      local:"CAB Alevín",             visitante:"CD Jabalquinto" },
+  { club:"cab", cat:"Primer equipo",      fecha:"2026-11-29", hora:"18:00", local:"CD Olympic Jaén",        visitante:"Club Atlético Bailén 1808" },
+  { club:"bm",  cat:"Alevín femenino",    fecha:"2026-11-28", hora:"", local:"Balonmano Bailén", visitante:"Balonmano Bailén B", gl:19, gv:4 },
+  { club:"bm",  cat:"Infantil masculino", fecha:"2026-11-28", hora:"", local:"Balonmano Bailén", visitante:"Complot Arquitectos La Salle", gl:8, gv:37 },
+  { club:"bm",  cat:"Alevín masculino",   fecha:"2026-11-28", hora:"", local:"Balonmano Bailén", visitante:"Cafés Foronda La Salle", gl:14, gv:22 },
+  { club:"bm",  cat:"Cadete femenino",    fecha:"2026-12-12", hora:"", local:"Igluvan CBM", visitante:"Balonmano Bailén" },
+  { club:"bm",  cat:"Alevín masculino",   fecha:"2026-12-12", hora:"", local:"Dafisa CBM", visitante:"Balonmano Bailén" },
+  { club:"bm",  cat:"Infantil masculino", fecha:"2026-12-12", hora:"", local:"Dafisa CBM", visitante:"Balonmano Bailén" },
+  { club:"bm",  cat:"Infantil femenino",  fecha:"2026-12-13", hora:"", local:"Balonmano Bailén", visitante:"CAB Los Villares", campo:"Pabellón 28 de Febrero" },
+  { club:"bm",  cat:"Alevín femenino",    fecha:"2026-12-13", hora:"", local:"Balonmano Bailén", visitante:"CAB Los Villares", campo:"Pabellón 28 de Febrero" },
+  { club:"bm",  cat:"Juvenil masculino",  fecha:"2026-12-13", hora:"", local:"Balonmano Bailén", visitante:"Agrupalmería Urci Almería B", campo:"Pabellón 28 de Febrero" },
+  { club:"bm",  cat:"Alevín masculino",   fecha:"2026-12-19", hora:"", local:"Balonmano Bailén", visitante:"Col. Alhzahir CBM", campo:"Pabellón 28 de Febrero" },
+  { club:"bm",  cat:"Infantil masculino", fecha:"2026-12-19", hora:"", local:"Balonmano Bailén", visitante:"Col. Alhzahir CBM", campo:"Pabellón 28 de Febrero" },
+  { club:"bm",  cat:"Alevín femenino",    fecha:"2026-12-20", hora:"", local:"Balonmano Bailén B", visitante:"CAB Los Villares", campo:"Pabellón 28 de Febrero" },
+  { club:"bm",  cat:"Infantil femenino",  fecha:"2026-12-20", hora:"", local:"BM Huelma", visitante:"Balonmano Bailén" },
+  { club:"bm",  cat:"Alevín femenino",    fecha:"2026-12-20", hora:"", local:"BM Huelma A", visitante:"Balonmano Bailén" },
+  { club:"bm",  cat:"Juvenil masculino",  fecha:"2026-12-20", hora:"", local:"Balonmano Maravillas Benalmádena", visitante:"Balonmano Bailén" },
 ];
-const NUESTROS = /^(CAB|Club Atlético Bailén|Recreativo de Bailén)/;
 const fmt = d => new Date(d+"T12:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});
 const hoy = new Date(); hoy.setHours(0,0,0,0);
-const futuros = PARTIDOS.filter(p => new Date(p.fecha+"T23:59") >= hoy);
+const esPasado = p => new Date(p.fecha+"T23:59") < hoy;
+const futuros = PARTIDOS.filter(p => !esPasado(p)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+const pasados = PARTIDOS.filter(esPasado).sort((a, b) => b.fecha.localeCompare(a.fecha));
 
-function clubDe(nombre){ return /^Recreativo de Bailén/.test(nombre) ? "rec" : /^(CAB|Club Atlético Bailén)/.test(nombre) ? "cab" : null; }
+function clubDe(nombre){ for (const [c, C] of Object.entries(CLUBES)) if (C.re.test(nombre)) return c; return null; }
+const claro = hex => { const n = parseInt(hex.slice(1), 16); return "#" + [16, 8, 0].map(s => Math.min(255, ((n >> s) & 255) + 90).toString(16).padStart(2, "0")).join(""); };
 function pintaPartidos(f){
-  const lista = PARTIDOS.filter(p => f === "todos" || p.club === f || (p.derbi && f === "rec"));
-  document.getElementById("lista-partidos").innerHTML = lista.map(p => {
-    const C = CLUBES[p.club], pasado = new Date(p.fecha+"T23:59") < hoy;
-    const nom = n => { const c = clubDe(n); return c ? `<span class="nos" style="--c2:${CLUBES[c].color === "#D0202E" ? "#ff7b86" : "#FFD84D"}">${n}</span>` : n; };
+  const vale = p => f === "todos" || CLUBES[p.club].deporte === f;
+  const fila = p => {
+    const C = CLUBES[p.club], pasado = esPasado(p);
+    const nom = n => { const c = clubDe(n); return c ? `<span class="nos" style="--c2:${claro(CLUBES[c].color)}">${n}</span>` : n; };
     const res = p.gl != null ? `${p.gl} – ${p.gv}` : null;
     return `<div class="par ${p.derbi ? "derbi-fila" : ""} ${pasado ? "jugado" : ""}" style="--c:${p.derbi ? "linear-gradient(#F2B705,#D0202E)" : C.color}">
       <img class="esc" src="${C.escudo}" alt="">
       <span class="f">${fmt(p.fecha)}<small>${p.hora ? p.hora+" h" : "Hora por confirmar"}</small></span>
       <span class="cruce">${nom(p.local)} – ${nom(p.visitante)}<small>${res ? "Resultado: "+res : (p.campo || (p.derbi ? "¡Derbi de Bailén!" : "Campo por confirmar"))}</small></span>
-      <span class="cat">${p.derbi ? "Derbi · " : ""}${p.cat}</span></div>`;
-  }).join("") || `<p class="nota">No hay partidos cargados para este club todavía.</p>`;
+      <span class="cat"><span class="dep">${ICONO_DEP[C.deporte]}</span>${p.derbi ? "Derbi · " : ""}${p.cat}</span></div>`;
+  };
+  const prox = futuros.filter(vale), ult = pasados.filter(vale);
+  document.getElementById("lista-partidos").innerHTML =
+    (prox.length ? prox.map(fila).join("") : `<p class="nota">Sin próximos partidos cargados para ${f === "todos" ? "este fin de semana" : NOMBRE_DEP[f].toLowerCase()} todavía.</p>`) +
+    (ult.length ? `<p class="nota" style="margin:26px 0 8px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;font-size:.7rem">Últimos partidos</p>` + ult.slice(0, 6).map(fila).join("") : "");
 }
 pintaPartidos("todos");
-document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  pintaPartidos(b.dataset.p);
-});
 
 /* Partido destacado en la portada: el derbi si lo hay; si no, el próximo */
 (function(){
   const el = document.getElementById("destacado");
   const p = futuros.find(x => x.derbi) || futuros[0];
+  const depP = p && CLUBES[p.club].deporte;
   if (!p){ el.innerHTML = `<span class="tag">Temporada 2026/27</span><p style="margin-top:10px;color:var(--claro)">La agenda de los próximos partidos se publica muy pronto.</p>`; return; }
   const lado = n => { const c = clubDe(n);
-    const ini = n.split(/\s+/).filter(w => !/^(CD|UD|CF|EF|SD|AD|de|del|la|\d+)$/i.test(w)).slice(0,2).map(w => w[0]).join("").toUpperCase();
+    const ini = n.split(/\s+/).filter(w => !/^(CD|UD|CF|EF|SD|AD|CBM|BM|de|del|la|\d+)$/i.test(w)).slice(0,2).map(w => w[0]).join("").toUpperCase();
     return `<div class="eq">${c ? `<img src="${CLUBES[c].escudo}" alt="">` : `<div class="ini">${ini}</div>`}${n}</div>`; };
-  el.innerHTML = `<span class="tag">${p.derbi ? "🔥 El derbi de Bailén" : "Próximo partido"} · ${p.cat}</span>
+  el.innerHTML = `<span class="tag">${p.derbi ? "🔥 El derbi de Bailén" : "Próximo partido"} · ${ICONO_DEP[depP]} ${NOMBRE_DEP[depP]} · ${p.cat}</span>
     <div class="vs">${lado(p.local)}<span class="x">VS</span>${lado(p.visitante)}</div>
     <div class="pie"><span>${fmt(p.fecha)} · ${p.hora ? p.hora+" h" : "hora por confirmar"}</span><div class="cuenta" id="cuenta"></div></div>`;
   const objetivo = new Date(`${p.fecha}T${p.hora||"18:00"}:00`);

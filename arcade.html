@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eternos Arcade · Un juego para cada deporte de Bailén</title>
+<meta name="description" content="Cinco juegos con los colores de los clubes de Bailén: gOLEO (fútbol), Siete Metros (balonmano), Triple 28F (baloncesto), Cabezones en la Red (voleibol) y Bailén Corre (atletismo).">
+<meta name="theme-color" content="#07070A">
+<link rel="icon" href="img/eternos-marca.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#07070A;--hueso:#F5F1E8;--claro:rgba(245,241,232,.76);--tenue:rgba(245,241,232,.52);--hilo:rgba(245,241,232,.16);
+  --display:"Big Shoulders Display",Impact,sans-serif;--texto:"Inter Tight",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--texto);background:var(--noche);color:var(--hueso);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  linear-gradient(transparent 0 calc(100% - 1px),rgba(140,90,255,.13) 0) 0 0/100% 44px,
+  linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(140,90,255,.13) 0) 0 0/44px 100%,
+  radial-gradient(ellipse at 50% 0%,rgba(138,79,216,.35),transparent 60%)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;height:64px}
+.top a{text-decoration:none;font-weight:700;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--claro);display:flex;align-items:center;gap:10px}
+.top img{height:24px}
+.cab{text-align:center;padding:40px 0 34px}
+.logo{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.8;font-size:clamp(4rem,15vw,9.5rem)}
+.logo span{display:block;color:transparent;-webkit-text-stroke:2px var(--hueso);text-shadow:0 0 30px rgba(160,110,255,.6)}
+.logo b{display:block;background:linear-gradient(90deg,#F2B705,#E8394A 25%,#1E8A4C 45%,#8A4FD8 62%,#1E6FD9 80%,#F07A1A);-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s linear infinite;background-size:200% 100%}
+@keyframes brillo{to{background-position:200% 0}}
+.cab p{max-width:560px;margin:22px auto 0;color:var(--claro)}
+.escudos{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.escudos img{height:38px;width:38px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.maquinas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;padding-bottom:30px}
+.maquina{--c:#888;position:relative;border-radius:14px 14px 8px 8px;padding:18px 16px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#000),#0c0c10 58%);border:1px solid color-mix(in srgb,var(--c) 65%,transparent);text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:transform .25s,box-shadow .25s}
+.maquina:hover{transform:translateY(-8px) rotate(-.5deg);box-shadow:0 20px 50px color-mix(in srgb,var(--c) 45%,transparent)}
+.maquina .marquesina{font-family:var(--display);font-weight:900;font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;text-align:center;color:#fff;opacity:.85}
+.pant{aspect-ratio:4/3;border-radius:8px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 40%,#111),#040406 80%);display:grid;place-items:center;font-size:4rem;box-shadow:inset 0 0 0 4px #000,inset 0 0 40px rgba(0,0,0,.85);position:relative;overflow:hidden}
+.pant::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px)}
+.pant span{animation:flota 2.4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-8px) rotate(6deg)}}
+.maquina b{font-family:var(--display);font-weight:900;font-size:1.9rem;text-transform:uppercase;line-height:.95}
+.maquina small{color:var(--claro);font-size:.84rem;line-height:1.4}
+.maquina .modos{display:flex;gap:5px;flex-wrap:wrap}
+.maquina .modos i{font-style:normal;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--hilo);border-radius:20px;padding:4px 8px;color:var(--claro)}
+.maquina .rec{font-size:.72rem;color:var(--tenue)}
+.maquina .jugar{margin-top:auto;background:var(--c);color:#fff;text-align:center;font-weight:700;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;padding:12px;border-radius:4px}
+.liga{margin:30px 0 60px;border:1px solid rgba(160,110,255,.35);border-radius:10px;background:rgba(12,12,16,.85);padding:26px}
+.liga h2{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,6vw,3.4rem);text-transform:uppercase;line-height:.95}
+.liga>p{color:var(--claro);margin:8px 0 18px;font-size:.92rem}
+table{width:100%;border-collapse:collapse}
+th{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tenue);text-align:right;padding:8px;font-weight:700}
+th:nth-child(2){text-align:left}
+td{padding:10px 8px;border-top:1px solid var(--hilo);text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--display);font-weight:900;font-size:1.3rem;color:var(--tenue);width:40px;text-align:left}
+td.club{text-align:left;display:flex;align-items:center;gap:10px;font-weight:600}
+td.club img{height:30px;width:30px;object-fit:contain}
+td.pts{font-family:var(--display);font-weight:900;font-size:1.5rem}
+tr.lider td:first-child{color:#F2B705}
+.vacia{color:var(--tenue);font-size:.86rem;margin-top:12px}
+footer{text-align:center;padding:0 0 40px;color:var(--tenue);font-size:.78rem}
+footer img{height:30px;background:#fff;border-radius:3px;padding:6px;margin:10px auto 0;display:block}
+@media (max-width:560px){th:nth-child(n+3):nth-child(-n+5),td:nth-child(n+3):nth-child(-n+5){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="index.html"><img src="img/eternos-marca.svg" alt="">← Eternos Bailén</a><a href="#liga">🏅 Liga</a></header>
+  <section class="cab">
+    <h1 class="logo"><span>Eternos</span><b>Arcade</b></h1>
+    <p>Un juego para cada deporte de Bailén. Elige tu club, juega y suma medallas en la Liga Eternos. Gratis y sin descargar nada.</p>
+    <div class="escudos" id="escudos"></div>
+  </section>
+  <section class="maquinas" id="maquinas"></section>
+  <section class="liga" id="liga">
+    <h2>🏅 Liga Eternos</h2>
+    <p>Medallas ganadas en este móvil u ordenador. Cada partida suma 1 punto para tu club; el oro 5, la plata 3 y el bronce 2.</p>
+    <table><thead><tr><th>#</th><th>Club</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Pts</th></tr></thead><tbody id="tabla"></tbody></table>
+    <p class="vacia" id="vacia" hidden>Todavía no hay medallas. ¡Juega una partida y estrena la tabla!</p>
+  </section>
+</div>
+<footer>Eternos Arcade · con el deporte base de Bailén<img src="img/patrocinadores/oleo-color.svg" alt="Oleo Telecom"></footer>
+<script src="arcade-comun.js?v=2"></script>
+<script>
+const JUEGOS = [
+  { url: "juego.html", nombre: "gOLEO", emoji: "⚽", c: "#4a8a3a", dep: "Fútbol y fútbol sala", txt: "5 contra 5 con las caras de los cromos. El derbi Atlético–Recre y el Bailén 2008.", modos: ["Partido", "Penaltis", "Equipo Oleo"], clave: null },
+  { url: "balonmano.html", nombre: "Siete Metros", emoji: "🤾", c: "#1E8A4C", dep: "Balonmano", txt: "Tanda de 7 metros: apuntas y lanzas, y luego te toca parar bajo palos.", modos: ["Lanzar", "Parar", "Muerte súbita"], clave: "balonmano" },
+  { url: "baloncesto.html", nombre: "Triple 28F", emoji: "🏀", c: "#7D1A3A", dep: "Baloncesto", txt: "Concurso de triples en el Pabellón 28 de Febrero. 25 balones, 60 segundos.", modos: ["5 carros", "Balón dorado", "En racha"], clave: "baloncesto" },
+  { url: "voleibol.html", nombre: "Cabezones en la Red", emoji: "🏐", c: "#1E6FD9", dep: "Voleibol", txt: "Uno contra uno con física de cabezón. Salta, remata y que no caiga.", modos: ["A 7 puntos", "Remates"], clave: "voleibol" },
+  { url: "atletismo.html", nombre: "Bailén Corre", emoji: "🏃", c: "#F07A1A", dep: "Atletismo", txt: "La San Silvestre de noche, la subida a Zocueca con calor y la pista: 100 m y longitud.", modos: ["San Silvestre", "Zocueca", "Pista"], clave: "atletismo-ss" },
+];
+document.getElementById("escudos").innerHTML = Object.values(Arcade.CLUBES).map(C => `<img src="${C.escudo}" alt="${C.nombre}" title="${C.nombre}">`).join("");
+document.getElementById("maquinas").innerHTML = JUEGOS.map(j => {
+  const r = j.clave && Arcade.record(j.clave);
+  return `<a class="maquina" style="--c:${j.c}" href="${j.url}">
+    <span class="marquesina">${j.dep}</span>
+    <div class="pant"><span>${j.emoji}</span></div>
+    <b>${j.nombre}</b><small>${j.txt}</small>
+    <span class="modos">${j.modos.map(m => `<i>${m}</i>`).join("")}</span>
+    ${r != null ? `<span class="rec">Tu récord: ${r}</span>` : ""}
+    <span class="jugar">Jugar</span></a>`;
+}).join("");
+const L = Arcade.liga();
+document.getElementById("tabla").innerHTML = L.map((c, i) => `<tr class="${i === 0 && c.puntos ? "lider" : ""}"><td>${i + 1}</td><td class="club"><img src="${c.escudo}" alt="">${c.corto}</td><td>${c.oro}</td><td>${c.plata}</td><td>${c.bronce}</td><td class="pts">${c.puntos}</td></tr>`).join("");
+document.getElementById("vacia").hidden = L.some(c => c.puntos);
+</script>
+</body>
+</html>

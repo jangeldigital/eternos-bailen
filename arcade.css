@@ -1,0 +1,40 @@
+/* Eternos Arcade · estilos comunes de los juegos */
+:root{--noche:#0F0F12;--noche-2:#16161B;--hueso:#F5F1E8;--claro:rgba(245,241,232,.76);--tenue:rgba(245,241,232,.52);--hilo:rgba(245,241,232,.16);
+  --display:"Big Shoulders Display",Impact,sans-serif;--texto:"Inter Tight",system-ui,sans-serif;--c:#8A4FD8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--texto);background:#07070A;color:var(--hueso);overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.barra-j{height:52px;display:flex;align-items:center;gap:14px;padding:0 14px;background:#0B0B0E;border-bottom:2px solid var(--c)}
+.barra-j a,.barra-j button{color:var(--hueso);text-decoration:none;font:700 .72rem/1 var(--texto);letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid var(--hilo);border-radius:4px;padding:9px 12px;cursor:pointer}
+.barra-j b{font-family:var(--display);font-weight:900;font-size:1.45rem;text-transform:uppercase;letter-spacing:.03em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra-j b small{font-family:var(--texto);font-size:.6rem;letter-spacing:.2em;color:var(--tenue);margin-left:8px;font-weight:700}
+.escena{position:relative;height:calc(100% - 52px);display:grid;place-items:center;background:#000}
+.escena{overflow:hidden}
+.escena canvas{display:block;touch-action:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.capa{position:absolute;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none}
+.capa>*{pointer-events:auto}
+.panel-j{width:min(720px,100%);max-height:100%;overflow:auto;background:rgba(12,12,16,.94);border:1px solid var(--hilo);border-top:3px solid var(--c);border-radius:8px;padding:24px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
+.panel-j h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(2rem,6vw,3.2rem);line-height:.9}
+.panel-j h2 em{font-style:normal;color:var(--c2,var(--c))}
+.panel-j p{color:var(--claro);margin-top:10px;font-size:.95rem}
+.panel-j .sub{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tenue);font-weight:700;margin-top:18px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
+.opcion{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:6px;border:1px solid var(--hilo);background:linear-gradient(170deg,color-mix(in srgb,var(--oc,#333) 45%,#111),#111 80%);color:var(--hueso);cursor:pointer;font:600 .78rem/1.2 var(--texto);transition:transform .15s,border-color .15s}
+.opcion:hover,.opcion:focus-visible{transform:translateY(-3px);border-color:var(--hueso);outline:none}
+.opcion img{height:46px;width:46px;object-fit:contain}
+.opcion small{font-size:.62rem;color:var(--tenue);letter-spacing:.06em}
+.opcion.casa{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.opcion .em{font-size:2rem;line-height:46px}
+.btn-j{display:inline-flex;align-items:center;gap:8px;margin:18px 6px 0;padding:14px 22px;border-radius:4px;border:0;background:var(--c);color:#fff;font:700 .8rem/1 var(--texto);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn-j.linea{background:none;border:1px solid var(--hilo);color:var(--hueso)}
+.marcador-g{font-family:var(--display);font-weight:900;font-size:clamp(3rem,10vw,5rem);line-height:1;margin-top:14px}
+.medalla{font-size:3.4rem;line-height:1;margin-top:8px}
+.nota-j{font-size:.78rem;color:var(--tenue);margin-top:14px}
+.girar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:.7rem;color:var(--tenue);letter-spacing:.1em;white-space:nowrap;pointer-events:none;display:none}
+@media (orientation:portrait) and (max-width:700px){.girar{display:block}}
+.mandos{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:12px;pointer-events:none}
+.mandos div{display:flex;gap:10px}
+.mandos button{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,10,14,.55);color:#fff;font-size:1.6rem;touch-action:none;backdrop-filter:blur(4px)}
+.mandos button:active,.mandos button.pulsado{background:var(--c)}
+@media (hover:hover) and (pointer:fine){.mandos.solo-tactil{display:none}}
+.mandos[hidden]{display:none!important}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bailén Corre · Eternos Arcade</title>
+<meta name="description" content="Atletismo con los cabezones de Bailén: la San Silvestre de noche, la Carrera del Santuario de Zocueca y la pista (100 metros y salto de longitud).">
+<meta name="theme-color" content="#0B0B0E">
+<link rel="icon" href="img/eternos-marca.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css?v=2">
+<style>.mandos.pista button{width:84px;height:84px}.mandos .salto{width:110px;border-radius:44px;font:800 1rem/1 var(--display);letter-spacing:.08em}</style>
+</head>
+<body style="--c:#F07A1A">
+<header class="barra-j"><a href="arcade.html">← Arcade</a><b>Bailén Corre<small>Atletismo</small></b><button id="sonido" aria-label="Sonido">🔊</button></header>
+<main class="escena"><canvas id="lienzo" aria-label="Juego de atletismo"></canvas><div class="capa" id="capa"></div>
+  <div class="mandos pista" id="mandos-pista" hidden><div><button data-k="izq" aria-label="Pierna izquierda">◀</button><button data-k="der" aria-label="Pierna derecha">▶</button></div><div><button class="salto" data-k="salta" id="b-salto">SALTA</button></div></div>
+  <div class="girar">Gira el móvil para jugar más grande ↻</div></main>
+<script src="demo.js?v=8"></script>
+<script src="arcade-comun.js?v=2"></script>
+<script>
+(async function () {
+  const A = Arcade, L = A.lienzo(document.getElementById("lienzo")), ctx = L.ctx, W = 960, H = 540, capa = document.getElementById("capa");
+  A.botonSonido(document.getElementById("sonido"));
+  await A.escudos();
+  const SUELO = 440, RX = 230;
+  let modo = null, club = null, jug = [], S = null;
+  const mandos = document.getElementById("mandos-pista");
+
+  /* ================= menús ================= */
+  function menu() {
+    S = null; modo = null; mandos.hidden = true;
+    A.eligeClub(capa, { titulo: "Bailén <em>Corre</em>", texto: "Tres pruebas del atletismo de Bailén: la San Silvestre de noche, la carrera del Santuario de Zocueca con calor y la pista. Corres con la cara de tu cromo.", casa: ["at", "au"],
+      alElegir: async c => { club = c; jug = await A.plantilla(c, c === "au" ? "adaptado" : "atletismo", 4); eligeModo(); } });
+  }
+  function eligeModo() {
+    const p = A.panel(capa, `<h2>Elige <em>prueba</em></h2>
+      <div class="rejilla" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+        <button class="opcion" style="--oc:#1b2a6b" data-m="ss"><span class="em">🎄</span>San Silvestre<small>De noche, con más de mil corredores. Salta vallas y charcos y adelanta hasta el primer puesto.</small></button>
+        <button class="opcion" style="--oc:#a8641c" data-m="zo"><span class="em">☀️</span>Zocueca<small>Entre olivos y con calor. Coge agua o te quedas sin fuerzas antes del Santuario.</small></button>
+        <button class="opcion" style="--oc:#b8322a" data-m="pista"><span class="em">🏟️</span>Pista<small>100 metros machacando botones y salto de longitud. Ojo con el nulo.</small></button>
+      </div><button class="btn-j linea" data-volver>← Cambiar club</button>`);
+    p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { A.sonido("bip"); modo = b.dataset.m; modo === "pista" ? eligeNivelPista() : empiezaCarrera(); });
+    p.querySelector("[data-volver]").onclick = menu;
+  }
+  const NIVELES = [{ nombre: "Escuela", t100: [14.8, 15.4, 16.0], lon: 3.8 }, { nombre: "Provincial", t100: [13.4, 13.9, 14.5], lon: 4.7 }, { nombre: "Andaluz", t100: [12.4, 12.9, 13.4], lon: 5.6 }, { nombre: "Campeonato", t100: [11.6, 12.0, 12.5], lon: 6.4 }];
+  function eligeNivelPista() {
+    A.eligeRival(capa, { titulo: "¿Contra quién corres?", rivales: NIVELES.map((n, i) => ({ nombre: n.nombre, cam: ["#4caf50", "#2196f3", "#ff9800", "#e53935"][i] })), volver: eligeModo, alElegir: i => empiezaPista(i) });
+  }
+  const yo = () => jug[0] || A.jugadorDe(club || "at", 0);
+
+  /* ================= carrera (San Silvestre / Zocueca) ================= */
+  function empiezaCarrera() {
+    A.panel(capa, ""); mandos.hidden = true;
+    const ss = modo === "ss";
+    S = { tipo: "carrera", ss, fase: "cuenta", cuenta: 3, x: 0, largo: 27000, v: 0, vy: 0, y: SUELO, salto: false, obs: [], items: [], prox: 1.5, tropiezo: 0,
+      total: ss ? 1200 : 450, puesto: ss ? 1200 : 450, calor: 0, golpes: 0, cogidos: 0, t: 0, msg: "", msgT: 0, fondoJ: Array.from({ length: 14 }, (_, k) => ({ x: Math.random() * W * 1.5, f: 0.55 + Math.random() * 0.3, k, ...A.jugadorDe(["cab", "rec", "bm", "ub", "cv", "fs", "au", "at"][k % 8], k + 3) })) };
+  }
+  function saltaCarrera(pulsado) {
+    if (!S || S.tipo !== "carrera") return;
+    if (pulsado && S.fase === "corre" && S.y >= SUELO) { S.vy = -840; A.sonido("salto"); }
+    S.mantiene = pulsado;
+  }
+  function pasoCarrera(dt) {
+    if (S.fase === "cuenta") { S.cuenta -= dt; if (S.cuenta <= 0) { S.fase = "corre"; A.sonido("pistola"); } return; }
+    if (S.fase !== "corre") return;
+    S.t += dt;
+    const prog = S.x / S.largo, cansado = !S.ss && S.calor >= 100;
+    let obj = 380 + prog * 150; if (cansado) obj = 230; if (S.tropiezo > 0) { S.tropiezo -= dt; obj = 160; }
+    S.v += (obj - S.v) * Math.min(1, dt * 3);
+    S.x += S.v * dt;
+    if (!S.ss) S.calor = Math.min(100, S.calor + dt * 4.2);
+    // puestos: se adelanta corriendo; tropezar hace que te pasen
+    const ritmo = S.total / 66;
+    if (S.tropiezo <= 0 && !cansado) S.puesto -= ritmo * (S.v / 420) * dt * 1.1;
+    S.puesto = Math.max(1, S.puesto);
+    // salto
+    S.vy += (S.mantiene && S.vy < 0 ? 1350 : 2500) * dt; S.y += S.vy * dt; if (S.y > SUELO) { S.y = SUELO; S.vy = 0; }
+    // obstáculos y premios
+    S.prox -= dt;
+    if (S.prox <= 0 && S.x < S.largo - 1500) {
+      const tipos = S.ss ? ["valla", "charco", "cono", "valla"] : ["piedra", "rama", "zanja", "piedra"];
+      const tp = tipos[Math.floor(Math.random() * tipos.length)];
+      const dim = { valla: [46, 44], cono: [30, 40], charco: [110, 6], piedra: [44, 30], rama: [70, 26], zanja: [90, 6] }[tp];
+      S.obs.push({ x: S.x + W + 40, tipo: tp, w: dim[0], h: dim[1], dado: false });
+      if (Math.random() < 0.55) S.items.push({ x: S.x + W + 40 + 180 + Math.random() * 120, y: SUELO - (S.ss ? 120 + Math.random() * 90 : 40 + Math.random() * 120), cog: false });
+      S.prox = Math.max(0.55, 1.35 - prog * 0.6) + Math.random() * 0.7;
+    }
+    for (const o of S.obs) {
+      const sx = o.x - S.x;
+      if (!o.dado && sx < RX + 16 && sx + o.w > RX - 16) {
+        const bajo = o.h <= 8 ? S.y > SUELO - 4 : S.y > SUELO - o.h + 4;
+        if (bajo) { o.dado = true; S.golpes++; S.tropiezo = o.h <= 8 ? 0.45 : 0.85; S.puesto = Math.min(S.total, S.puesto + (S.ss ? 30 : 12)); S.msg = o.h <= 8 ? (S.ss ? "¡Al charco!" : "¡A la zanja!") : "¡Tropiezo!"; S.msgT = 0.8; A.sonido("mal"); A.vibra(80); }
+      }
+    }
+    for (const it of S.items) {
+      const sx = it.x - S.x;
+      if (!it.cog && Math.abs(sx - RX) < 34 && Math.abs(it.y - (S.y - 80)) < 70) {
+        it.cog = true; S.cogidos++; A.sonido("moneda");
+        if (S.ss) { S.puesto = Math.max(1, S.puesto - 14); S.msg = "+14 puestos ✨"; } else { S.calor = Math.max(0, S.calor - 40); S.msg = "¡Agua! 💧"; }
+        S.msgT = 0.6;
+      }
+    }
+    S.obs = S.obs.filter(o => o.x - S.x > -200); S.items = S.items.filter(i => i.x - S.x > -100);
+    if (S.x >= S.largo) finCarrera();
+  }
+  function finCarrera() {
+    S.fase = "fin"; const p = Math.round(S.puesto);
+    const med = p === 1 ? "oro" : p <= 3 ? "plata" : p <= 10 ? "bronce" : null;
+    const clave = S.ss ? "atletismo-ss" : "atletismo-zo";
+    A.apunta(clave, club, med, p, false); const r = A.record(clave);
+    A.sonido(med ? "bien" : "silbato");
+    setTimeout(() => A.resultado(capa, { titulo: p === 1 ? (S.ss ? "¡Ganas la San Silvestre!" : "¡Primero en Zocueca!") : "¡En meta!", marcador: `${p}º`, medalla: med,
+      texto: `de ${S.total.toLocaleString("es-ES")} corredores. ${S.golpes ? `${S.golpes} ${S.golpes === 1 ? "tropiezo" : "tropiezos"}.` : "¡Sin un tropiezo!"} ${S.ss ? `${S.cogidos} luces cogidas.` : `${S.cogidos} botellas de agua.`}`,
+      record: `Tu mejor puesto: ${r}º`, otra: () => empiezaCarrera() }), 700);
+  }
+  /* ---- dibujo de la carrera ---- */
+  function dibujaCarrera(t) {
+    const ss = S.ss, cx = S.x;
+    // cielo
+    const g = ctx.createLinearGradient(0, 0, 0, SUELO);
+    if (ss) { g.addColorStop(0, "#050816"); g.addColorStop(1, "#1b2350"); } else { g.addColorStop(0, "#7cc4f0"); g.addColorStop(0.7, "#ffe2a8"); g.addColorStop(1, "#ffcf87"); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, SUELO);
+    if (ss) { ctx.fillStyle = "#f5f1e8"; ctx.beginPath(); ctx.arc(800, 80, 30, 0, 7); ctx.fill(); ctx.fillStyle = "#1b2350"; ctx.beginPath(); ctx.arc(812, 72, 26, 0, 7); ctx.globalAlpha = .0; ctx.fill(); ctx.globalAlpha = 1;
+      for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(255,255,255,${0.3 + (i * 37 % 7) / 10})`; ctx.fillRect((i * 151 - cx * 0.02) % W + (i * 151 - cx * 0.02 < 0 ? W : 0), (i * 67) % 200, 2, 2); } }
+    else { ctx.fillStyle = "rgba(255,230,140,.6)"; ctx.beginPath(); ctx.arc(780, 90, 60, 0, 7); ctx.fill(); ctx.fillStyle = "#fff4c2"; ctx.beginPath(); ctx.arc(780, 90, 38, 0, 7); ctx.fill(); }
+    // lejos: edificios / colinas de olivos
+    if (ss) {
+      for (let i = -1; i < 12; i++) { const bw = 110, x = i * bw - (cx * 0.25) % bw, h = 120 + ((i + Math.floor(cx * 0.25 / bw)) * 53 % 5) * 26;
+        ctx.fillStyle = "#11163a"; ctx.fillRect(x, SUELO - 70 - h, bw - 8, h + 70);
+        ctx.fillStyle = "rgba(255,210,120,.75)"; for (let wy = SUELO - 60 - h; wy < SUELO - 80; wy += 22) for (let wx = x + 12; wx < x + bw - 20; wx += 22) if ((wx * 7 + wy * 3 + Math.floor(cx * 0.25 / bw)) % 5 < 2) ctx.fillRect(wx, wy, 9, 11); }
+    } else {
+      ctx.fillStyle = "#c9a76a"; ctx.beginPath(); ctx.moveTo(0, SUELO - 60); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, SUELO - 90 - Math.sin((x + cx * 0.15) * 0.006) * 40); ctx.lineTo(W, SUELO); ctx.lineTo(0, SUELO); ctx.fill();
+      for (let i = -1; i < 18; i++) { const x = i * 60 - (cx * 0.3) % 60, y = SUELO - 70 - Math.sin((x + cx * 0.15) * 0.006) * 30; ctx.fillStyle = "#5e6b2f"; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.arc(x + 12, y + 4, 12, 0, 7); ctx.fill(); ctx.fillStyle = "#4a3726"; ctx.fillRect(x + 3, y + 10, 4, 14); }
+      // el Santuario al final
+      const sx = (S.largo + 300 - cx) * 0.9 + RX; if (sx < W + 300) { ctx.fillStyle = "#f4efe6"; ctx.fillRect(sx, SUELO - 190, 170, 150); ctx.fillRect(sx + 120, SUELO - 270, 46, 80); ctx.fillStyle = "#b85a26"; ctx.beginPath(); ctx.moveTo(sx - 10, SUELO - 190); ctx.lineTo(sx + 85, SUELO - 240); ctx.lineTo(sx + 180, SUELO - 190); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx + 114, SUELO - 270); ctx.lineTo(sx + 143, SUELO - 300); ctx.lineTo(sx + 172, SUELO - 270); ctx.fill(); ctx.fillStyle = "#6b4a2e"; ctx.fillRect(sx + 66, SUELO - 110, 40, 70); ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(sx + 143, SUELO - 240, 10, 0, 7); ctx.fill(); }
+    }
+    // farolas y luces de Navidad / público
+    if (ss) {
+      const sep = 260, off = cx % sep;
+      for (let i = -1; i < 6; i++) { const x = i * sep - off; ctx.fillStyle = "#2a2f45"; ctx.fillRect(x, SUELO - 210, 6, 210); ctx.fillStyle = "rgba(255,220,140,.25)"; ctx.beginPath(); ctx.arc(x + 3, SUELO - 210, 40, 0, 7); ctx.fill(); ctx.fillStyle = "#ffe7a8"; ctx.beginPath(); ctx.arc(x + 3, SUELO - 210, 8, 0, 7); ctx.fill();
+        for (let k = 1; k < 12; k++) { const lx = x + 3 + k * sep / 12, ly = SUELO - 200 + Math.sin(k / 12 * Math.PI) * 40; ctx.fillStyle = ["#ff4d4d", "#ffd84d", "#4dff88", "#4dc3ff"][(k + i + Math.floor(cx / sep)) % 4]; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 6 + k); ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
+    }
+    // público tras las vallas
+    for (let i = -1; i < 26; i++) { const x = i * 40 - (cx * 0.9) % 40, c = (i + Math.floor(cx * 0.9 / 40)) % 6; ctx.fillStyle = ss ? ["#3a2f5c", "#5c2f3a", "#2f5c4a", "#5c5a2f", "#2f3f5c", "#4a2f5c"][Math.abs(c)] : ["#c2563a", "#3a6bc2", "#e0b23a", "#3ac28a", "#8a3ac2", "#c23a6b"][Math.abs(c)]; const b = Math.abs(Math.sin(t * 7 + i)) * 4; ctx.beginPath(); ctx.arc(x, SUELO - 58 - b, 12, 0, 7); ctx.fill(); ctx.fillRect(x - 12, SUELO - 50 - b, 24, 30); }
+    ctx.fillStyle = ss ? "#d9d9d9" : "#9b7b54"; ctx.fillRect(0, SUELO - 26, W, 6);
+    for (let i = -1; i < 24; i++) ctx.fillRect(i * 44 - (cx * 0.9) % 44, SUELO - 26, 4, 26);
+    // vallas de Oleo junto al recorrido
+    const vx = 700 - (cx * 0.9) % 1400; A.vallaOleo(ctx, vx, SUELO - 30, 160, 22);
+    // suelo
+    ctx.fillStyle = ss ? "#23232b" : "#c49a63"; ctx.fillRect(0, SUELO, W, H - SUELO);
+    if (ss) { ctx.fillStyle = "rgba(255,220,140,.08)"; for (let i = -1; i < 6; i++) ctx.fillRect(i * 260 - cx % 260 - 20, SUELO + 10, 50, 90); ctx.fillStyle = "#fff"; for (let i = -1; i < 12; i++) ctx.fillRect(i * 100 - cx % 100, SUELO + 50, 50, 5); }
+    else { ctx.fillStyle = "rgba(90,60,30,.25)"; for (let i = -1; i < 30; i++) ctx.fillRect(i * 37 - cx % 37, SUELO + 20 + (i * 13 % 50), 8, 3); }
+    // corredores de fondo (los vas adelantando)
+    for (const c of S.fondoJ) { c.x -= (S.v * 0.35) * (1 / 60); if (c.x < -60) c.x = W + Math.random() * 600; A.cabezon(ctx, c.x, SUELO - 6, 0.5 * c.f + 0.15, { ...c, pierna: Math.sin(t * 12 + c.k), brazos: 0.4, gorro: ss && c.k % 2 === 0 }); }
+    // obstáculos
+    for (const o of S.obs) { const x = o.x - cx; dibujaObs(o, x); }
+    for (const it of S.items) if (!it.cog) { const x = it.x - cx; if (ss) { ctx.save(); ctx.translate(x, it.y); ctx.rotate(t * 2); ctx.fillStyle = "#ffd84d"; ctx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 7 : 16; ctx.lineTo(Math.cos(k * Math.PI / 5) * r, Math.sin(k * Math.PI / 5) * r); } ctx.fill(); ctx.restore(); } else { ctx.fillStyle = "#7fd3ff"; A.redondo(ctx, x - 9, it.y - 20, 18, 34, 5); ctx.fill(); ctx.fillStyle = "#1E6FD9"; ctx.fillRect(x - 9, it.y - 8, 18, 9); ctx.fillStyle = "#fff"; ctx.fillRect(x - 5, it.y - 26, 10, 6); } }
+    // meta
+    const mx = S.largo - cx + RX; if (mx < W + 50) { ctx.fillStyle = "#fff"; ctx.fillRect(mx, SUELO - 220, 8, 220); ctx.fillRect(mx + 300, SUELO - 220, 8, 220); ctx.fillStyle = A.CLUBES.at.cam; ctx.fillRect(mx, SUELO - 230, 308, 36); ctx.fillStyle = "#fff"; ctx.font = "900 26px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillText("META · BAILÉN", mx + 154, SUELO - 203); }
+    // corredor
+    const p = yo(), corre = S.fase === "corre" || S.fase === "fin";
+    A.cabezon(ctx, RX, S.y, 1.05, { ...p, cara: p.cara, mira: 1, pierna: corre && S.y >= SUELO ? Math.sin(t * (10 + S.v / 40)) : 0.7, brazos: S.y < SUELO ? 0.9 : 0.35 + Math.abs(Math.sin(t * 10)) * 0.2 });
+    hudCarrera();
+  }
+  function dibujaObs(o, x) {
+    const y = SUELO;
+    if (o.tipo === "valla") { ctx.fillStyle = "#f2b705"; ctx.fillRect(x, y - o.h, o.w, 10); ctx.fillStyle = "#222"; for (let i = 0; i < 4; i++) ctx.fillRect(x + i * 12, y - o.h, 6, 10); ctx.fillStyle = "#888"; ctx.fillRect(x + 4, y - o.h + 10, 5, o.h - 10); ctx.fillRect(x + o.w - 9, y - o.h + 10, 5, o.h - 10); }
+    else if (o.tipo === "cono") { ctx.fillStyle = "#ff6a00"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + o.w / 2, y - o.h); ctx.lineTo(x + o.w, y); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(x + 8, y - 22, o.w - 16, 6); }
+    else if (o.tipo === "charco") { ctx.fillStyle = "rgba(120,160,255,.45)"; ctx.beginPath(); ctx.ellipse(x + o.w / 2, y + 6, o.w / 2, 9, 0, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,230,150,.4)"; ctx.fillRect(x + 20, y + 4, 26, 2); }
+    else if (o.tipo === "piedra") { ctx.fillStyle = "#8a7d6b"; ctx.beginPath(); ctx.ellipse(x + o.w / 2, y - o.h / 2 + 4, o.w / 2, o.h / 2 + 2, 0, Math.PI, 0); ctx.lineTo(x + o.w, y); ctx.lineTo(x, y); ctx.fill(); }
+    else if (o.tipo === "rama") { ctx.strokeStyle = "#5a4027"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + o.w, y - o.h); ctx.stroke(); ctx.fillStyle = "#6b7a35"; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(x + 14 + i * 12, y - 10 - i * 4, 7, 3, -0.5, 0, 7); ctx.fill(); } }
+    else if (o.tipo === "zanja") { ctx.fillStyle = "#6b4a2e"; ctx.fillRect(x, y, o.w, 18); }
+  }
+  function hudCarrera() {
+    ctx.fillStyle = "rgba(8,8,12,.86)"; A.redondo(ctx, 12, 12, 250, 78, 12); ctx.fill();
+    A.retrato(ctx, 50, 51, 30, yo(), A.CLUBES[club].cam);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "900 34px 'Big Shoulders Display',Impact"; ctx.fillText(`${Math.round(S.puesto)}º`, 92, 52);
+    ctx.font = "600 11px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.7)"; ctx.fillText(`DE ${S.total.toLocaleString("es-ES")} · ${S.ss ? "SAN SILVESTRE" : "ZOCUECA"}`, 92, 72);
+    // progreso
+    ctx.fillStyle = "rgba(8,8,12,.7)"; A.redondo(ctx, 300, 20, 360, 22, 11); ctx.fill();
+    ctx.fillStyle = A.CLUBES.at.cam; A.redondo(ctx, 303, 23, 354 * Math.min(1, S.x / S.largo), 16, 8); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "700 11px 'Inter Tight',sans-serif"; ctx.textAlign = "left"; ctx.fillText("SALIDA", 300, 58); ctx.textAlign = "right"; ctx.fillText(S.ss ? "META" : "SANTUARIO", 660, 58);
+    if (!S.ss) { ctx.fillStyle = "rgba(8,8,12,.7)"; A.redondo(ctx, 700, 20, 240, 22, 11); ctx.fill(); ctx.fillStyle = S.calor >= 100 ? "#ff3b3b" : S.calor > 70 ? "#ff8a00" : "#ffc94d"; A.redondo(ctx, 703, 23, 234 * S.calor / 100, 16, 8); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(S.calor >= 100 ? "¡SIN FUERZAS! COGE AGUA" : "🌡️ CALOR", 700, 58); }
+    if (S.fase === "cuenta") { ctx.font = "900 110px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.fillText(Math.ceil(S.cuenta), 480, 300); ctx.font = "700 16px 'Inter Tight',sans-serif"; ctx.fillText("Toca (o espacio) para saltar · mantén para saltar más", 480, 340); }
+    if (S.msgT > 0) { S.msgT -= 1 / 60; ctx.font = "900 44px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.lineWidth = 7; ctx.strokeStyle = "#0b0b0e"; ctx.strokeText(S.msg.toUpperCase(), 480, 200); ctx.fillStyle = "#fff"; ctx.fillText(S.msg.toUpperCase(), 480, 200); }
+  }
+
+  /* ================= pista: 100 m + longitud ================= */
+  const PXM = 46; // píxeles por metro
+  function empiezaPista(nivel) {
+    A.panel(capa, ""); mandos.hidden = false;
+    S = { tipo: "pista", nivel, prueba: "100", fase: "puestos", t: 0, cuenta: 1.2, x: 0, v: 0, ultimo: null, nulas: 0, tiempo: null,
+      cpu: NIVELES[nivel].t100.map((tt, i) => ({ x: 0, v: 0, tt, fin: null, ...A.jugadorDe(["rv0", "rv1", "rv2"][i], i + 7), cam: ["#2e7d32", "#1565c0", "#6a1b9a"][i], pan: "#222" })),
+      saltos: [], intento: 0, msg: "", msgT: 0 };
+    A.sonido("bip");
+  }
+  function pierna(lado) {
+    if (!S || S.tipo !== "pista") return;
+    if (S.fase === "listos" || S.fase === "puestos") { if (S.prueba === "100") { S.nulas++; S.msg = S.nulas > 1 ? "¡Otra salida nula!" : "¡Salida nula!"; S.msgT = 1.2; A.sonido("silbato"); S.fase = "puestos"; S.cuenta = 1.4; } return; }
+    if (S.fase !== "corre" && S.fase !== "carrerilla") return;
+    const bueno = lado !== S.ultimo; S.ultimo = lado;
+    S.v = Math.min(10.4, S.v + (bueno ? 0.5 : 0.12));
+  }
+  function botonSalto(pulsado) {
+    if (!S || S.tipo !== "pista" || S.prueba !== "lon") return;
+    if (pulsado && S.fase === "carrerilla") { S.fase = "angulo"; S.ang = 0; S.batidaX = S.x; A.sonido("bip"); }
+    else if (!pulsado && S.fase === "angulo") batida();
+  }
+  function batida() {
+    const tabla = 30, xm = (S.batidaX ?? S.x) / PXM;
+    if (xm > tabla + 0.05) { S.saltos.push(null); S.msg = "¡NULO!"; S.msgT = 1.4; A.sonido("silbato"); S.fase = "vuelo"; S.vuelo = { t: 0, dur: 0.6, x0: S.x, dist: 0, nulo: true }; return; }
+    const ang = Math.max(5, Math.min(75, S.ang)) * Math.PI / 180;
+    const dist = Math.max(0.5, (S.v * S.v * Math.sin(2 * ang) / 9.8) * 0.78 - (tabla - xm));
+    S.fase = "vuelo"; S.vuelo = { t: 0, dur: 0.5 + dist * 0.09, x0: S.x, dist, alto: Math.sin(ang) * S.v * 14 };
+    A.sonido("salto");
+  }
+  function pasoPista(dt) {
+    if (S.prueba === "100") {
+      if (S.fase === "puestos") { S.cuenta -= dt; if (S.cuenta <= 0) { S.fase = "listos"; S.cuenta = 0.8 + Math.random() * 1.2; S.msg = "¡Listos!"; S.msgT = 0.7; } }
+      else if (S.fase === "listos") { S.cuenta -= dt; if (S.cuenta <= 0) { S.fase = "corre"; S.t = 0; A.sonido("pistola"); } }
+      else if (S.fase === "corre") {
+        S.t += dt; S.v = Math.max(0, S.v - (0.33 * S.v + 0.7) * dt); S.x += S.v * PXM * dt;
+        for (const c of S.cpu) if (c.fin == null) { const vmax = 100 / (c.tt - 1.1); c.v = Math.min(vmax, c.v + vmax / 2.2 * dt); c.x += c.v * PXM * dt; if (c.x >= 100 * PXM) c.fin = S.t; }
+        if (S.x >= 100 * PXM) { S.tiempo = S.t; S.fase = "fin100"; S.msgT = 2; const pos = 1 + S.cpu.filter(c => c.fin != null && c.fin < S.t).length; S.puesto100 = pos; S.msg = pos === 1 ? `¡1º! ${S.t.toFixed(2)} s` : `${pos}º · ${S.t.toFixed(2)} s`; A.sonido(pos === 1 ? "bien" : "bote"); A.marca("atletismo-100", +S.t.toFixed(2), false); }
+        if (S.t > 30) { S.tiempo = 30; S.puesto100 = 4; S.fase = "fin100"; S.msgT = 1.5; S.msg = "Tiempo agotado"; }
+      } else if (S.fase === "fin100") {
+        for (const c of S.cpu) if (c.fin == null) { c.x += c.v * PXM * dt; if (c.x >= 100 * PXM) c.fin = S.t; } S.t += dt;
+        S.msgT -= dt; if (S.msgT <= 0) { if (S.puesto100 === 4 || S.cpu.some(c => c.fin == null)) S.puesto100 = Math.min(S.puesto100, 4); preparaSalto(); }
+      }
+    } else {
+      if (S.fase === "carrerilla" || S.fase === "angulo") {
+        if (S.fase === "carrerilla") { S.v = Math.max(0, S.v - (0.33 * S.v + 0.7) * dt); S.x += S.v * PXM * dt; }
+        if (S.fase === "angulo") S.ang = Math.min(80, S.ang + 85 * dt);
+        if (S.fase === "angulo" && S.ang >= 80) batida(); else if (S.fase === "carrerilla" && S.x / PXM > 33) { S.fase === "angulo" ? batida() : (S.saltos.push(null), S.msg = "¡Te has pasado la tabla!", S.msgT = 1.3, S.fase = "vuelo", S.vuelo = { t: 0, dur: 0.3, x0: S.x, dist: 0, nulo: true }, A.sonido("silbato")); }
+      } else if (S.fase === "vuelo") {
+        S.vuelo.t += dt; if (S.vuelo.t >= S.vuelo.dur) { if (!S.vuelo.nulo) { const d = +S.vuelo.dist.toFixed(2); S.saltos.push(d); S.msg = `${d.toFixed(2)} m`; S.msgT = 1.6; A.sonido(d >= NIVELES[S.nivel].lon ? "bien" : "bote"); } S.fase = "aterriza"; S.espera = 1.7; }
+      } else if (S.fase === "aterriza") { S.espera -= dt; if (S.espera <= 0) { S.intento++; if (S.intento >= 3) finPista(); else preparaIntento(); } }
+    }
+    if (S.msgT > 0 && S.fase !== "fin100") S.msgT -= dt;
+  }
+  function preparaSalto() { S.prueba = "lon"; S.intento = 0; preparaIntento(); S.msg = "Salto de longitud"; S.msgT = 1.4; }
+  function preparaIntento() { S.x = 0; S.v = 0; S.ultimo = null; S.fase = "carrerilla"; S.ang = 0; S.vuelo = null; S.batidaX = null; }
+  function finPista() {
+    S.fase = "fin"; mandos.hidden = true;
+    const mejor = Math.max(0, ...S.saltos.filter(v => v != null)), obj = NIVELES[S.nivel].lon;
+    const pts = (S.puesto100 === 1 ? 3 : S.puesto100 === 2 ? 2 : S.puesto100 === 3 ? 1 : 0) + (mejor >= obj ? 3 : mejor >= obj - 0.4 ? 1 : 0);
+    const med = pts >= 6 ? "oro" : pts >= 4 ? "plata" : pts >= 2 ? "bronce" : null;
+    A.apunta("atletismo-pista", club, med, null);
+    const rl = mejor ? A.marca("atletismo-lon", mejor, true) : { record: A.record("atletismo-lon") };
+    A.resultado(capa, { titulo: med === "oro" ? "¡Doblete en la pista!" : "Pista terminada", marcador: `${S.tiempo ? S.tiempo.toFixed(2) : "–"} s · ${mejor ? mejor.toFixed(2) + " m" : "nulo"}`, medalla: med,
+      texto: `100 m: ${S.puesto100 <= 3 ? S.puesto100 + "º" : "fuera del podio"}. Longitud: mejor salto ${mejor ? mejor.toFixed(2) + " m" : "sin salto válido"} (marca a batir ${obj.toFixed(2)} m).`,
+      record: `Tus récords: 100 m ${A.record("atletismo-100") ?? "–"} s · longitud ${rl.record ?? "–"} m`, otra: () => empiezaPista(S.nivel) });
+  }
+  function dibujaPista(t) {
+    const cam = Math.max(0, S.x - RX + (S.fase === "vuelo" && S.vuelo ? 0 : 0));
+    // grada y cielo
+    const g = ctx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, "#5aa7e0"); g.addColorStop(1, "#bfe0f5"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 260);
+    ctx.fillStyle = "#3b3f4c"; ctx.fillRect(0, 150, W, 120);
+    for (let i = -1; i < 40; i++) { const x = i * 26 - (cam * 0.4) % 26, c = (i + Math.floor(cam * 0.4 / 26)) % 5; ctx.fillStyle = ["#e8dcc8", A.CLUBES[club].cam, "#6d7385", "#F07A1A", "#8a90a3"][Math.abs(c)]; for (let r = 0; r < 4; r++) { ctx.beginPath(); ctx.arc(x + (r % 2) * 13, 168 + r * 24 + Math.sin(t * 6 + i + r) * (S.fase === "vuelo" || S.fase === "fin100" ? 3 : 0.5), 9, 0, 7); ctx.fill(); } }
+    for (let i = -1; i < 8; i++) { const x = i * 300 - (cam * 0.8) % 300; if ((i + Math.floor(cam * 0.8 / 300)) % 2 === 0) A.vallaOleo(ctx, x, 266, 290, 26); else { ctx.fillStyle = A.CLUBES.at.cam; ctx.fillRect(x, 266, 290, 26); ctx.fillStyle = "#fff"; ctx.font = "900 17px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillText("CLUB ATLETISMO BAILÉN", x + 145, 286); } }
+    // tartán
+    ctx.fillStyle = "#b8322a"; ctx.fillRect(0, 292, W, H - 292);
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; for (let k = 0; k < 5; k++) { const y = 300 + k * 36 + (k === 4 ? 24 : 0); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // marcas de metros
+    ctx.fillStyle = "#fff"; ctx.font = "800 14px 'Big Shoulders Display',Impact"; ctx.textAlign = "center";
+    for (let m = 0; m <= 110; m += 10) { const x = m * PXM - cam + RX; if (x > -40 && x < W + 40) { ctx.fillRect(x - 1, 300, 2, 180); ctx.fillText(m + " m", x, 518); } }
+    if (S.prueba === "100") { const x = 100 * PXM - cam + RX; ctx.fillStyle = "#fff"; ctx.fillRect(x - 3, 300, 6, 180); for (let y = 300; y < 480; y += 12) { ctx.fillStyle = (y / 12) % 2 ? "#111" : "#fff"; ctx.fillRect(x + 3, y, 8, 12); } }
+    else { // foso y tabla
+      const xt = 30 * PXM - cam + RX; ctx.fillStyle = "#fff"; ctx.fillRect(xt - 10, 448, 12, 30); ctx.fillStyle = "#e8d39b"; ctx.fillRect(xt + 2 * PXM, 440, 9 * PXM, 44);
+      for (let m = 3; m <= 10; m++) { const x = xt + m * PXM; ctx.fillStyle = "#333"; ctx.fillRect(x - 1, 486, 2, 8); ctx.font = "700 11px 'Inter Tight',sans-serif"; ctx.fillText(m, x, 506); }
+      const obj = 30 * PXM + NIVELES[S.nivel].lon * PXM - cam + RX; ctx.fillStyle = "#ffd84d"; ctx.fillRect(obj - 2, 432, 4, 56); ctx.font = "700 11px 'Inter Tight',sans-serif"; ctx.fillText("A BATIR", obj, 426);
+    }
+    // rivales (100 m)
+    if (S.prueba === "100") S.cpu.forEach((c, i) => { const x = c.x - cam + RX, y = 330 + i * 36; A.cabezon(ctx, x, y, 0.55, { ...c, pierna: S.fase === "corre" || S.fase === "fin100" ? Math.sin(t * 14 + i) : 0.2, brazos: 0.4, mira: 1 }); });
+    // yo
+    const p = yo(); let y = 470, x = S.x - cam + RX;
+    if (S.fase === "vuelo" && S.vuelo && !S.vuelo.nulo) { const q = Math.min(1, S.vuelo.t / S.vuelo.dur); x = S.vuelo.x0 - cam + RX + S.vuelo.dist * PXM * q; y = 470 - Math.sin(q * Math.PI) * Math.min(150, S.vuelo.alto + 40); }
+    if (S.fase === "aterriza" && S.vuelo && !S.vuelo.nulo) x = S.vuelo.x0 - cam + RX + S.vuelo.dist * PXM;
+    const enCarrera = S.fase === "corre" || S.fase === "carrerilla" || S.fase === "angulo";
+    A.cabezon(ctx, x, y, 0.9, { ...p, cara: p.cara, mira: 1, pierna: enCarrera ? Math.sin(t * (6 + S.v * 1.6)) : S.fase === "vuelo" ? 0.9 : 0.2, brazos: S.fase === "vuelo" ? 1 : enCarrera ? 0.3 + Math.abs(Math.sin(t * 8)) * 0.3 : 0.2 });
+    if (S.fase === "aterriza" && S.vuelo && !S.vuelo.nulo) { ctx.fillStyle = "rgba(160,120,60,.5)"; ctx.beginPath(); ctx.ellipse(x, 474, 26, 6, 0, 0, 7); ctx.fill(); }
+    hudPista();
+  }
+  function hudPista() {
+    ctx.fillStyle = "rgba(8,8,12,.86)"; A.redondo(ctx, 12, 12, 270, 78, 12); ctx.fill();
+    A.retrato(ctx, 50, 51, 30, yo(), A.CLUBES[club].cam);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "900 30px 'Big Shoulders Display',Impact";
+    if (S.prueba === "100") ctx.fillText(`${(S.fase === "corre" ? S.t : S.tiempo || 0).toFixed(2)} s`, 92, 50);
+    else ctx.fillText(`Intento ${Math.min(3, S.intento + 1)}/3`, 92, 50);
+    ctx.font = "600 11px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.7)";
+    ctx.fillText(S.prueba === "100" ? `100 METROS · ${NIVELES[S.nivel].nombre.toUpperCase()}` : `LONGITUD · ${S.saltos.map(s => s == null ? "X" : s.toFixed(2)).join(" · ") || "–"}`, 92, 72);
+    // velocidad
+    ctx.fillStyle = "rgba(8,8,12,.7)"; A.redondo(ctx, 300, 22, 300, 20, 10); ctx.fill();
+    ctx.fillStyle = S.v > 10 ? "#4cd07d" : S.v > 7 ? "#ffc94d" : "#ff8a00"; A.redondo(ctx, 303, 25, 294 * S.v / 11.6, 14, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "700 11px 'Inter Tight',sans-serif"; ctx.fillText("VELOCIDAD", 300, 58);
+    if (S.fase === "angulo") { ctx.save(); ctx.translate(700, 70); ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 44, -Math.PI / 2, 0); ctx.stroke(); ctx.strokeStyle = "#4cd07d"; ctx.beginPath(); ctx.arc(0, 0, 44, -50 * Math.PI / 180, -35 * Math.PI / 180); ctx.stroke(); ctx.rotate(-S.ang * Math.PI / 180); ctx.fillStyle = "#fff"; ctx.fillRect(0, -2, 50, 4); ctx.restore(); ctx.fillStyle = "#fff"; ctx.fillText(`${Math.round(S.ang)}º · suelta en verde`, 650, 100); }
+    let ayuda = "";
+    if (S.prueba === "100" && (S.fase === "puestos" || S.fase === "listos")) ayuda = "Espera al disparo… luego alterna ◀ ▶ (flechas) lo más rápido que puedas";
+    if (S.prueba === "lon" && S.fase === "carrerilla") ayuda = "Alterna ◀ ▶ para coger velocidad · pulsa SALTA (espacio) en la tabla blanca y mantén para el ángulo";
+    if (ayuda) { ctx.font = "700 14px 'Inter Tight',sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(8,8,12,.75)"; const w = ctx.measureText(ayuda).width + 30; A.redondo(ctx, 480 - w / 2, 110, w, 30, 15); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(ayuda, 480, 130); }
+    if (S.fase === "puestos" && S.prueba === "100") { ctx.font = "900 50px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.fillText("¡A SUS PUESTOS!", 480, 220); }
+    if (S.msgT > 0 && S.msg) { ctx.font = "900 48px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.lineWidth = 7; ctx.strokeStyle = "#0b0b0e"; ctx.strokeText(S.msg.toUpperCase(), 480, 220); ctx.fillStyle = "#fff"; ctx.fillText(S.msg.toUpperCase(), 480, 220); }
+  }
+
+  /* ================= entrada ================= */
+  L.canvas.addEventListener("pointerdown", e => {
+    e.preventDefault(); if (!S) return;
+    if (S.tipo === "carrera") saltaCarrera(true);
+    else { const p = L.punto(e); pierna(p.x < W / 2 ? "izq" : "der"); }
+  });
+  addEventListener("pointerup", () => { if (S && S.tipo === "carrera") saltaCarrera(false); });
+  addEventListener("keydown", e => {
+    if (!S || e.repeat) return;
+    if (S.tipo === "carrera" && (e.code === "Space" || e.code === "ArrowUp")) { e.preventDefault(); saltaCarrera(true); }
+    if (S.tipo === "pista") {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") { e.preventDefault(); pierna("izq"); }
+      if (e.code === "ArrowRight" || e.code === "KeyD") { e.preventDefault(); pierna("der"); }
+      if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); botonSalto(true); }
+    }
+  });
+  addEventListener("keyup", e => {
+    if (!S) return;
+    if (S.tipo === "carrera" && (e.code === "Space" || e.code === "ArrowUp")) saltaCarrera(false);
+    if (S.tipo === "pista" && (e.code === "Space" || e.code === "ArrowUp")) botonSalto(false);
+  });
+  document.querySelectorAll("#mandos-pista [data-k]").forEach(b => {
+    b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); b.classList.add("pulsado"); b.dataset.k === "salta" ? botonSalto(true) : pierna(b.dataset.k); });
+    const off = e => { b.classList.remove("pulsado"); if (b.dataset.k === "salta") botonSalto(false); };
+    b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off);
+  });
+
+  /* ================= bucle ================= */
+  A.bucle((dt, t) => {
+    L.limpia();
+    if (!S) { // portada
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#050816"); g.addColorStop(1, "#1b2350"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#23232b"; ctx.fillRect(0, SUELO, W, H - SUELO);
+      const p = yo(); A.cabezon(ctx, 480, SUELO, 1.2, { ...p, cara: p.cara, mira: 1, pierna: Math.sin(t * 12), brazos: 0.4 }); return;
+    }
+    if (S.tipo === "carrera") { pasoCarrera(dt); dibujaCarrera(t); }
+    else { pasoPista(dt); dibujaPista(t); }
+  });
+  menu();
+  window.__corre = { get S() { return S; }, pierna, botonSalto, saltaCarrera, paso: dt => S && (S.tipo === "carrera" ? pasoCarrera(dt) : pasoPista(dt)) };
+})();
+</script>
+</body>
+</html>

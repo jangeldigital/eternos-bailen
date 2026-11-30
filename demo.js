@@ -107,6 +107,7 @@ const Demo = (() => {
   const categoria = id => String(id).replace(/^(cab|rec)-/, "").replace(/-[ab]$/, "");
   function rellena(EQUIPOS) {
     return EQUIPOS.map(eq => {
+      if (eq.deporte && eq.deporte !== "futbol") return eq; // la demo solo rellena fútbol
       const cat = categoria(eq.id);
       let lista = (eq.club === "rec" ? NOMBRES_REC : NOMBRES)[cat];
       if (lista && /-b$/.test(eq.id)) lista = lista.slice(6).concat(lista.slice(0, 6)).map(([n, g], k) => [k % 3 === 0 ? n + " B." : n, g]);

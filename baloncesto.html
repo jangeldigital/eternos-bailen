@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triple 28F · Eternos Arcade</title>
+<meta name="description" content="Concurso de triples en el Pabellón 28 de Febrero con los cabezones de Unión Baloncesto Bailén y Ali Up.">
+<meta name="theme-color" content="#0B0B0E">
+<link rel="icon" href="img/eternos-marca.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css?v=2">
+</head>
+<body style="--c:#7D1A3A">
+<header class="barra-j"><a href="arcade.html">← Arcade</a><b>Triple 28F<small>Baloncesto</small></b><button id="sonido" aria-label="Sonido">🔊</button></header>
+<main class="escena"><canvas id="lienzo" aria-label="Concurso de triples"></canvas><div class="capa" id="capa"></div><div class="girar">Gira el móvil para jugar más grande ↻</div></main>
+<script src="demo.js?v=8"></script>
+<script src="arcade-comun.js?v=2"></script>
+<script>
+(async function () {
+  const A = Arcade, L = A.lienzo(document.getElementById("lienzo")), ctx = L.ctx, W = 960, H = 540, capa = document.getElementById("capa");
+  A.botonSonido(document.getElementById("sonido"));
+  await A.escudos();
+  const RIVALES = [
+    { ...A.rival("Baloncesto Andújar", "#1565C0", "#1565C0"), marca: 10 },
+    { ...A.rival("Baloncesto La Carolina", "#2E7D32", "#2E7D32"), marca: 13 },
+    { ...A.rival("Baloncesto Linares", "#C62828", "#C62828"), marca: 16 },
+    { ...A.rival("Baloncesto Úbeda", "#F9A825", "#212121", "#212121"), marca: 19 },
+    { ...A.rival("Baloncesto Jaén", "#6A1B9A", "#6A1B9A"), marca: 22 },
+  ];
+  const ARO = { x: 790, y: 205, r: 30 }, SUELO = 470, POS = [150, 205, 255, 205, 150];
+  const DUR = 60, ZONA = 0.72;
+  let S = null, club = null, nivel = 0, jug = [];
+
+  function menu() {
+    S = null;
+    A.eligeClub(capa, { titulo: "Triple <em>28F</em>", texto: "Concurso de triples en el Pabellón 28 de Febrero: 5 carros, 5 balones cada uno, 60 segundos. El último balón de cada carro vale doble. Cada carro lo lanza un jugador distinto de tu plantilla.", casa: ["ub", "au"],
+      alElegir: async c => { club = c; jug = await A.plantilla(c, c === "au" ? "adaptado" : "baloncesto", 5); eligeR(); } });
+  }
+  function eligeR() { A.eligeRival(capa, { titulo: "¿A quién quieres ganar?", rivales: RIVALES.map(r => ({ ...r, nombre: `${r.nombre} · ${r.marca} pts` })), volver: menu, alElegir: i => { nivel = i; empieza(); } }); }
+  function empieza() {
+    A.panel(capa, "");
+    S = { t: DUR, pts: 0, carro: 0, bal: 0, fase: "cuenta", cuenta: 3, x: POS[0], racha: 0, fuego: false, metro: 0, mt: Math.random() * 3, vuelo: null, msg: "", msgT: 0, hist: [], aciertos: 0 };
+  }
+  const tirador = () => jug[S.carro % jug.length];
+  function tira() {
+    if (!S || S.fase !== "listo") return;
+    const p = S.metro, ancho = S.fuego ? 0.13 : 0.085, q = Math.abs(p - ZONA);
+    let res;
+    if (q < ancho / 2) res = "limpia";
+    else if (q < ancho) res = Math.random() < 0.5 ? "aroDentro" : "aroFuera";
+    else res = p < ZONA ? "corto" : "largo";
+    const dorado = S.bal === 4, mano = { x: S.x + 22, y: SUELO - 150 };
+    S.vuelo = { res, t: 0, x0: mano.x, y0: mano.y, dorado };
+    S.fase = "vuelo"; A.sonido("salto");
+  }
+  function cae() {
+    const v = S.vuelo, dentro = v.res === "limpia" || v.res === "aroDentro";
+    if (dentro) { const p = v.dorado ? 2 : 1; S.pts += p; S.racha++; S.aciertos++; A.sonido(v.res === "limpia" ? "moneda" : "bote"); S.msg = v.res === "limpia" ? (v.dorado ? "¡Balón dorado! +2" : "¡Chof!") : "¡Dentro tras tocar aro!"; }
+    else { S.racha = 0; A.sonido("bote"); S.msg = v.res === "corto" ? "Corto…" : v.res === "largo" ? "Largo…" : "¡Escupe el aro!"; }
+    const ahora = S.fuego; S.fuego = S.racha >= 3; if (S.fuego && !ahora) { S.msg = "¡EN RACHA! 🔥"; A.sonido("bien"); }
+    S.msgT = 0.9; S.hist.push(dentro ? (v.dorado ? 2 : 1) : 0);
+    S.bal++;
+    if (S.bal >= 5) { S.bal = 0; S.carro++; if (S.carro >= 5) return fin(); S.fase = "cambio"; S.desde = S.x; S.ct = 0; }
+    else S.fase = "listo";
+  }
+  function fin() {
+    if (!S || S.fase === "fin") return;
+    S.fase = "fin";
+    const R = RIVALES[nivel], gana = S.pts > R.marca, empata = S.pts === R.marca;
+    const med = gana ? "oro" : empata ? "plata" : S.pts >= R.marca - 3 ? "bronce" : null;
+    const r = A.apunta("baloncesto", club, med, S.pts);
+    A.resultado(capa, { titulo: gana ? "¡Campeón del concurso!" : empata ? "¡Empate a puntos!" : "Casi…", marcador: `${S.pts} pts`, medalla: med,
+      texto: `${A.CLUBES[club].corto} contra la marca de ${R.nombre} (${R.marca}). ${S.aciertos} de 25 dentro.`, record: `Tu récord: ${r.record} puntos`, otra: () => eligeR() });
+  }
+  L.canvas.addEventListener("pointerdown", e => { e.preventDefault(); tira(); });
+  addEventListener("keydown", e => { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); tira(); } });
+
+  /* ---------- dibujo ---------- */
+  const grada = Array.from({ length: 150 }, (_, i) => ({ x: (i % 38) * 26 + (Math.floor(i / 38) % 2) * 13, y: 30 + Math.floor(i / 38) * 22, c: i % 6 }));
+  function fondo(t) {
+    ctx.fillStyle = "#15131c"; ctx.fillRect(0, 0, W, H);
+    const col = A.CLUBES[club || "ub"].cam;
+    for (const g of grada) { ctx.fillStyle = ["#2b2838", col, "#3a3647", "#e8dcc8", col, "#4a4558"][g.c]; ctx.beginPath(); ctx.arc(g.x, g.y + Math.sin(t * 5 + g.x) * (S && S.fuego ? 3 : 0.5), 9, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 6; i++) { const x = i * 160; if (i % 2 === 0) A.vallaOleo(ctx, x + 2, 118, 156, 26); else { ctx.fillStyle = ["#7D1A3A", "#8A4FD8", "#1E8A4C"][(i - 1) / 2 | 0]; ctx.fillRect(x + 2, 118, 156, 26); ctx.fillStyle = "#fff"; ctx.font = "900 15px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillText(["UNIÓN BALONCESTO BAILÉN", "¡VAMOS ALI UP!", "PABELLÓN 28 DE FEBRERO"][(i - 1) / 2 | 0], x + 80, 137); } }
+    ctx.fillStyle = "#d8d2c4"; ctx.fillRect(0, 144, W, SUELO - 144);
+    // parqué
+    const g = ctx.createLinearGradient(0, SUELO, 0, H); g.addColorStop(0, "#d6a466"); g.addColorStop(1, "#b98545"); ctx.fillStyle = g; ctx.fillRect(0, SUELO, W, H - SUELO);
+    ctx.strokeStyle = "rgba(90,50,20,.25)"; ctx.lineWidth = 1; for (let y = SUELO + 10; y < H; y += 12) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(300, SUELO + 2); ctx.lineTo(260, H); ctx.stroke(); // línea de 6,75
+    ctx.fillStyle = "rgba(125,26,58,.55)"; ctx.fillRect(640, SUELO + 1, 260, H - SUELO);
+  }
+  function canasta(red) {
+    ctx.fillStyle = "#555"; ctx.fillRect(900, 150, 14, SUELO - 150); ctx.fillRect(840, 150, 70, 10);
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(828, 110, 12, 120); ctx.strokeStyle = "#D0202E"; ctx.lineWidth = 2; ctx.strokeRect(828, 110, 12, 120);
+    ctx.fillStyle = "#e85d1a"; ctx.fillRect(ARO.x + ARO.r, ARO.y - 3, 828 - (ARO.x + ARO.r), 6);
+    // red
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; const e = red || 0;
+    for (let i = 0; i <= 6; i++) { const x = ARO.x - ARO.r + i * ARO.r / 3; ctx.beginPath(); ctx.moveTo(x, ARO.y); ctx.lineTo(ARO.x + (x - ARO.x) * 0.55, ARO.y + 52 + e * 10); ctx.stroke(); }
+    for (let k = 1; k <= 3; k++) { const y = ARO.y + k * 16 + e * k * 3, w = ARO.r * (1 - k * 0.14); ctx.beginPath(); ctx.moveTo(ARO.x - w, y); ctx.lineTo(ARO.x + w, y); ctx.stroke(); }
+  }
+  function aroDelante() { ctx.strokeStyle = "#e85d1a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(ARO.x, ARO.y, ARO.r, 7, 0, 0, Math.PI); ctx.stroke(); }
+  function aroDetras() { ctx.strokeStyle = "#b8461a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(ARO.x, ARO.y, ARO.r, 7, 0, Math.PI, Math.PI * 2); ctx.stroke(); }
+  function balon(x, y, r, dorado, giro) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(giro || 0);
+    if (S && S.fuego) { ctx.fillStyle = "rgba(255,140,0,.35)"; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, 7); ctx.fill(); }
+    ctx.fillStyle = dorado ? A.CLUBES[club].cam : "#e8771f"; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = dorado ? "#fff" : "#4a2208"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.arc(0, 0, r * 0.6, -1.2, 1.2); ctx.stroke();
+    ctx.restore();
+  }
+  function trayectoria(v, q) {
+    const fin = { limpia: [ARO.x, ARO.y - 4], aroDentro: [ARO.x - ARO.r + 4, ARO.y - 6], aroFuera: [ARO.x - ARO.r + 2, ARO.y - 6], corto: [ARO.x - 70, ARO.y + 20], largo: [828, 150] }[v.res];
+    const h = 210 + (v.x0 - 150) * 0.2;
+    return [v.x0 + (fin[0] - v.x0) * q, v.y0 + (fin[1] - v.y0) * q - Math.sin(q * Math.PI) * h];
+  }
+  function hud() {
+    const R = RIVALES[nivel];
+    ctx.fillStyle = "rgba(8,8,12,.86)"; A.redondo(ctx, 230, 8, 500, 52, 26); ctx.fill();
+    if (A.ESCUDOS[club]) ctx.drawImage(A.ESCUDOS[club], 242, 14, 40, 40);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "900 34px 'Big Shoulders Display',Impact"; ctx.fillText(S.pts, 292, 46);
+    ctx.font = "700 11px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.65)"; ctx.fillText("PUNTOS", 340, 30); ctx.fillText(`A BATIR: ${R.marca}`, 340, 46);
+    ctx.textAlign = "center"; ctx.font = "900 34px 'Big Shoulders Display',Impact"; ctx.fillStyle = S.t < 10 ? "#ff6b6b" : "#fff"; ctx.fillText(Math.ceil(Math.max(0, S.t)), 520, 46);
+    // carros
+    for (let c = 0; c < 5; c++) for (let b = 0; b < 5; b++) {
+      const v = S.hist[c * 5 + b], x = 572 + c * 30 + (b % 3) * 7, y = 26 + Math.floor(b / 3) * 12 + (b === 4 ? 0 : 0);
+      ctx.fillStyle = v === undefined ? (b === 4 ? A.CLUBES[club].cam + "66" : "rgba(255,255,255,.18)") : v ? (v === 2 ? A.CLUBES[club].cam : "#e8771f") : "#444";
+      ctx.beginPath(); ctx.arc(x, y + (b > 2 ? 0 : 0), 4.5, 0, 7); ctx.fill();
+    }
+    // jugador del carro
+    const j = tirador();
+    ctx.fillStyle = "rgba(8,8,12,.86)"; A.redondo(ctx, 12, 12, 196, 76, 12); ctx.fill();
+    A.retrato(ctx, 50, 50, 30, j, A.CLUBES[club].cam);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "800 19px 'Big Shoulders Display',Impact"; ctx.fillText((j.nombre || "Dorsal " + j.dorsal).toUpperCase().slice(0, 11), 90, 46);
+    ctx.font = "600 11px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.7)"; ctx.fillText(`CARRO ${Math.min(5, S.carro + 1)} DE 5`, 90, 64);
+  }
+  function metro() {
+    const x = S.x - 80, y0 = 230, h = 200, ancho = S.fuego ? 0.13 : 0.085;
+    ctx.fillStyle = "rgba(8,8,12,.8)"; A.redondo(ctx, x - 6, y0 - 6, 28, h + 12, 8); ctx.fill();
+    const zy = y0 + h * (1 - ZONA);
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(x, y0, 16, h);
+    ctx.fillStyle = "#e8b04a"; ctx.fillRect(x, zy - h * ancho, 16, h * ancho * 2);
+    ctx.fillStyle = S.fuego ? "#ff8a00" : "#4cd07d"; ctx.fillRect(x, zy - h * ancho / 2, 16, h * ancho);
+    const my = y0 + h * (1 - S.metro); ctx.fillStyle = "#fff"; ctx.fillRect(x - 5, my - 2, 26, 4);
+  }
+
+  A.bucle((dt, t) => {
+    L.limpia(); fondo(t);
+    let red = 0, vb = null;
+    if (S && S.vuelo && S.fase === "vuelo") {
+      const v = S.vuelo; v.t += dt; const q = Math.min(1, v.t / 0.85);
+      if (q < 1) vb = trayectoria(v, q);
+      else { // después de llegar
+        const d = v.t - 0.85;
+        if (v.res === "limpia" || v.res === "aroDentro") { vb = [ARO.x, ARO.y + d * 260]; red = Math.min(1, d * 4); }
+        else if (v.res === "largo") vb = [828 - d * 260, 150 + d * 420];
+        else if (v.res === "corto") vb = [ARO.x - 70 - d * 60, ARO.y + 20 + d * 520];
+        else vb = [ARO.x - ARO.r - d * 200, ARO.y - 6 - Math.sin(d * 6) * 40 + d * 200];
+        if (d > 0.45) { cae(); S.vuelo = null; vb = null; }
+      }
+    }
+    canasta(red); aroDetras();
+    const x = S ? S.x : POS[0], j = S ? tirador() : (jug[0] || A.jugadorDe("ub", 0));
+    // carro de balones
+    ctx.fillStyle = "#333"; ctx.fillRect(x - 70, SUELO - 40, 44, 36);
+    if (S) for (let b = S.bal + (S.fase === "vuelo" ? 1 : 0); b < 5; b++) balon(x - 62 + (b % 3) * 14, SUELO - 48 - Math.floor(b / 3) * 12, 8, b === 4);
+    const tiro = S && S.fase === "vuelo" && S.vuelo && S.vuelo.t < 0.3;
+    A.cabezon(ctx, x, SUELO, 1.35, { ...j, brazos: tiro ? 1 : 0.7, pierna: S && S.fase === "cambio" ? Math.sin(t * 18) : 0.15, cara: j.cara, cara_: 1, mira: 1 });
+    if (S && S.fase === "listo") balon(x + 26, SUELO - 152, 13, S.bal === 4);
+    if (vb) balon(vb[0], vb[1], 13, S.vuelo.dorado, t * 12);
+    aroDelante();
+    if (!S) return;
+    if (S.fase === "cuenta") { S.cuenta -= dt; if (S.cuenta <= 0) { S.fase = "listo"; A.sonido("silbato"); } }
+    else if (S.fase !== "fin") { S.t -= dt; if (S.t <= 0 && S.fase !== "vuelo") return fin(); }
+    if (S.fase === "listo") { S.mt += dt * (1.6 + S.carro * 0.18 + nivel * 0.1); S.metro = 0.5 - 0.5 * Math.cos(S.mt * Math.PI); }
+    if (S.fase === "cambio") { S.ct += dt; S.x = S.desde + (POS[S.carro] - S.desde) * Math.min(1, S.ct / 0.5); if (S.ct >= 0.5) S.fase = "listo"; }
+    if (S.fase === "listo" || S.fase === "vuelo") metro();
+    hud();
+    if (S.fase === "cuenta") { ctx.font = "900 110px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.fillText(Math.ceil(S.cuenta), 480, 320); }
+    if (S.fase === "listo" && S.hist.length === 0) { ctx.font = "700 15px 'Inter Tight',sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText("Toca cuando la barra esté en la zona verde", 480, 515); }
+    if (S.msgT > 0) { S.msgT -= dt; ctx.font = "900 46px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.lineWidth = 7; ctx.strokeStyle = "#0b0b0e"; ctx.strokeText(S.msg.toUpperCase(), 520, 120 + 160 * 0 + 120); ctx.fillStyle = S.fuego ? "#ffb347" : "#fff"; ctx.fillText(S.msg.toUpperCase(), 520, 240); }
+  });
+  menu();
+  window.__triple = { get S() { return S; }, tira };
+})();
+</script>
+</body>
+</html>

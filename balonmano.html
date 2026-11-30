@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siete Metros · Eternos Arcade</title>
+<meta name="description" content="Tanda de 7 metros de balonmano con los cabezones del Club Balonmano Bailén. Lanza y para.">
+<meta name="theme-color" content="#0B0B0E">
+<link rel="icon" href="img/eternos-marca.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css?v=2">
+</head>
+<body style="--c:#1E8A4C">
+<header class="barra-j"><a href="arcade.html">← Arcade</a><b>Siete Metros<small>Balonmano</small></b><button id="sonido" aria-label="Sonido">🔊</button></header>
+<main class="escena"><canvas id="lienzo" aria-label="Juego de balonmano"></canvas><div class="capa" id="capa"></div><div class="girar">Gira el móvil para jugar más grande ↻</div></main>
+<script src="demo.js?v=8"></script>
+<script src="arcade-comun.js?v=2"></script>
+<script>
+(async function () {
+  const A = Arcade, L = A.lienzo(document.getElementById("lienzo")), ctx = L.ctx, W = 960, H = 540, capa = document.getElementById("capa");
+  A.botonSonido(document.getElementById("sonido"));
+  await A.escudos();
+  const RIVALES = [
+    A.rival("Valdepeñas de Jaén", "#E5E5E5", "#1F3A8A", "#1F3A8A"),
+    A.rival("BM Huelma", "#C62828", "#111111"),
+    A.rival("CAB Los Villares", "#F57C00", "#1A1A1A"),
+    A.rival("La Salle Jaén", "#1565C0", "#FFFFFF"),
+    A.rival("Maravillas Benalmádena", "#6A1B9A", "#FFFFFF"),
+  ];
+  const G = { x: 300, y: 150, w: 360, h: 240 };     // portería (3 x 2 m)
+  const REPOSO = { x: 480, y: 318 };
+  let S = null, club = null, nivel = 0, misJug = [], rivJug = [];
+
+  /* ---------- flujo de menús ---------- */
+  function menu() {
+    S = null;
+    A.eligeClub(capa, { titulo: "Siete <em>Metros</em>", texto: "Cinco lanzamientos para ti y cinco para el rival. Primero apuntas y lanzas; luego te pones bajo palos. Si hay empate, muerte súbita.", casa: ["bm"],
+      alElegir: async c => { club = c; misJug = await A.plantilla(c, "balonmano", 6); eligeR(); } });
+  }
+  function eligeR() {
+    A.eligeRival(capa, { rivales: RIVALES, volver: menu, alElegir: i => { nivel = i; rivJug = Array.from({ length: 6 }, (_, k) => ({ ...A.jugadorDe("rv" + i, k), cam: RIVALES[i].cam, pan: RIVALES[i].pan, num: RIVALES[i].num, dorsal: [7, 10, 4, 9, 22, 13][k], cara: null })); empieza(); } });
+  }
+  function empieza() {
+    A.panel(capa, "");
+    S = { turno: 0, goles: [0, 0], tiros: [[], []], fase: "", t: 0, msg: "", msgT: 0, k: { ...REPOSO }, kObj: { ...REPOSO }, bal: null, paradas: 0, muerte: false };
+    A.sonido("silbato");
+    siguiente();
+  }
+  const mio = () => S.turno === 0;   // 0 = lanzo yo · 1 = lanza el rival (paro yo)
+  function siguiente() {
+    S.k = { ...REPOSO }; S.kObj = { ...REPOSO }; S.bal = null; S.t = 0; S.adelanto = false;
+    S.tirador = (mio() ? misJug : rivJug)[(S.tiros[S.turno].length) % 5 + (mio() ? 1 : 1)];
+    S.portero = (mio() ? rivJug : misJug)[0];
+    if (mio()) { S.fase = "apuntaX"; S.vel = 2.2 + nivel * 0.35 + S.tiros[0].length * 0.1; S.fx = Math.random() * 6; }
+    else { S.fase = "carrera"; S.dur = [0.66, 0.6, 0.55, 0.5, 0.46][nivel]; eligeTiroRival(); }
+  }
+  function eligeTiroRival() {
+    const esquina = Math.random() < 0.35 + nivel * 0.1;
+    const lado = Math.random() < 0.5 ? -1 : 1;
+    let x = esquina ? 480 + lado * (130 + Math.random() * 40) : 480 + (Math.random() * 2 - 1) * 150;
+    let y = esquina ? (Math.random() < 0.5 ? G.y + 30 : G.y + G.h - 28) : G.y + 30 + Math.random() * (G.h - 60);
+    S.fuera = Math.random() < 0.1 - nivel * 0.015;
+    if (S.fuera) { x = Math.random() < 0.5 ? G.x - 22 : G.x + G.w + 22; }
+    S.obj = { x, y };
+  }
+
+  /* ---------- entrada ---------- */
+  function toque(p) {
+    if (!S) return;
+    A.sonido("bip");
+    if (S.fase === "apuntaX") { S.ax = S.mx; S.fase = "apuntaY"; S.fy = Math.random() * 6; }
+    else if (S.fase === "apuntaY") { S.obj = { x: S.ax, y: S.my }; lanza(); }
+    else if ((S.fase === "carrera" || S.fase === "vuelo") && !mio() && p) {
+      S.kObj = { x: Math.max(G.x + 10, Math.min(G.x + G.w - 10, p.x)), y: Math.max(G.y + 14, Math.min(REPOSO.y + 20, p.y)) };
+      if (S.fase === "carrera" && Math.hypot(S.kObj.x - REPOSO.x, S.kObj.y - REPOSO.y) > 70) S.adelanto = true;
+    }
+  }
+  L.canvas.addEventListener("pointerdown", e => { e.preventDefault(); toque(L.punto(e)); });
+  addEventListener("keydown", e => {
+    if (!S) return;
+    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); toque(null); }
+    const m = { ArrowLeft: [-70, 0], ArrowRight: [70, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.code];
+    if (m && !mio()) { e.preventDefault(); toque({ x: S.kObj.x + m[0], y: S.kObj.y + m[1] }); }
+  });
+
+  function lanza() {
+    S.fase = "vuelo"; S.t = 0; S.dur = 0.42; A.sonido("golpe");
+    S.bal = { x0: 480, y0: 500, ...S.obj };
+    if (mio()) { // el portero rival adivina
+      const err = [150, 120, 95, 75, 60][nivel];
+      S.kObj = { x: S.obj.x + (Math.random() * 2 - 1) * err, y: Math.min(REPOSO.y + 10, S.obj.y + (Math.random() * 2 - 1) * err * 0.6) };
+      S.kVel = 950 + nivel * 90;
+    }
+  }
+  function resuelve() {
+    const b = S.obj, dentro = b.x > G.x + 6 && b.x < G.x + G.w - 6 && b.y > G.y + 6 && b.y < G.y + G.h;
+    const palo = !dentro && ((Math.abs(b.x - G.x) < 9 || Math.abs(b.x - G.x - G.w) < 9) && b.y > G.y - 8 && b.y < G.y + G.h || Math.abs(b.y - G.y) < 9 && b.x > G.x && b.x < G.x + G.w);
+    const para = dentro && Math.hypot(S.k.x - b.x, S.k.y - b.y) < 64;
+    let gol = dentro && !para, txt;
+    if (gol) { txt = mio() ? "¡GOOOL!" : "Gol del rival"; A.sonido(mio() ? "bien" : "mal"); if (mio()) A.vibra(40); }
+    else if (para) { txt = mio() ? "¡Paradón del portero!" : "¡PARADÓN!"; A.sonido(mio() ? "mal" : "bien"); if (!mio()) { S.paradas++; A.vibra(60); } }
+    else if (palo) { txt = "¡Al palo!"; A.sonido("bote"); }
+    else { txt = "¡Fuera!"; A.sonido(mio() ? "mal" : "bien"); }
+    S.tiros[S.turno].push(gol); if (gol) S.goles[S.turno]++;
+    S.msg = txt; S.msgT = 1.3; S.fase = "msg"; S.paraVis = para;
+  }
+  function trasMensaje() {
+    const [a, b] = S.tiros.map(t => t.length), [ga, gb] = S.goles;
+    if (!S.muerte) {
+      if (ga + (5 - a) < gb || gb + (5 - b) < ga) return fin();
+      if (a === 5 && b === 5) { if (ga !== gb) return fin(); S.muerte = true; S.msg = "¡Muerte súbita!"; S.msgT = 1.2; S.fase = "msg2"; S.turno = 0; return; }
+    } else if (a === b && ga !== gb) return fin();
+    S.turno = 1 - S.turno; siguiente();
+  }
+  function fin() {
+    const gana = S.goles[0] > S.goles[1];
+    const marca = S.goles[0] + S.paradas;
+    const r = A.apunta("balonmano", club, gana ? "oro" : null, marca);
+    S.fase = "fin";
+    A.resultado(capa, { titulo: gana ? "¡Ganas la tanda!" : "Esta vez no", marcador: `${S.goles[0]} – ${S.goles[1]}`, medalla: gana ? "oro" : null,
+      texto: `${A.CLUBES[club].corto} contra ${RIVALES[nivel].nombre}. ${S.paradas ? `Has hecho ${S.paradas} ${S.paradas === 1 ? "parada" : "paradas"}.` : ""}`,
+      record: `Goles + paradas: ${marca} · tu récord: ${r.record}`, otra: () => eligeR() });
+  }
+
+  /* ---------- dibujo ---------- */
+  const publico = Array.from({ length: 160 }, (_, i) => ({ x: (i % 40) * 24 + (Math.floor(i / 40) % 2) * 12 + 6, y: 28 + Math.floor(i / 40) * 20, c: i % 5 }));
+  function fondo(t) {
+    ctx.fillStyle = "#1a2433"; ctx.fillRect(0, 0, W, H);
+    const colA = A.CLUBES[club || "bm"].cam, colR = RIVALES[nivel].cam;
+    for (const p of publico) { ctx.fillStyle = ["#2a3446", colA, "#394357", colR, "#e8dcc8"][p.c]; const b = Math.sin(t * 6 + p.x) * (S && S.msgT > 0 ? 3 : 0.6); ctx.beginPath(); ctx.arc(p.x, p.y + b, 8, 0, 7); ctx.fill(); }
+    // vallas: Oleo y los clubes de Bailén
+    for (let i = 0; i < 6; i++) { const x = i * 160; if (i % 2 === 0) A.vallaOleo(ctx, x + 2, 108, 156, 26); else { ctx.fillStyle = A.CLUBES[["bm", "ub", "cv"][(i - 1) / 2 | 0]].cam; ctx.fillRect(x + 2, 108, 156, 26); ctx.fillStyle = "#fff"; ctx.font = "900 15px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.fillText(["¡AÚPA BALONMANO BAILÉN!", "PABELLÓN 28 DE FEBRERO", "ETERNOS BAILÉN"][(i - 1) / 2 | 0], x + 80, 127); } }
+    ctx.fillStyle = "#cfd6df"; ctx.fillRect(0, 134, W, 256);
+    ctx.fillStyle = "#b9c2cd"; for (let x = 0; x < W; x += 60) ctx.fillRect(x, 134, 2, 256);
+    // pista
+    const gr = ctx.createLinearGradient(0, 390, 0, H); gr.addColorStop(0, "#2f6db0"); gr.addColorStop(1, "#1f4f88"); ctx.fillStyle = gr; ctx.fillRect(0, 390, W, 150);
+    ctx.fillStyle = "#e7a33c"; ctx.fillRect(0, 390, W, 3);
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(480, 392, 420, 70, 0, 0, Math.PI); ctx.stroke();               // 6 m
+    ctx.setLineDash([16, 12]); ctx.beginPath(); ctx.ellipse(480, 392, 520, 112, 0, 0.12, Math.PI - 0.12); ctx.stroke(); ctx.setLineDash([]); // 9 m
+    ctx.beginPath(); ctx.moveTo(450, 478); ctx.lineTo(510, 478); ctx.stroke();                 // 7 m
+  }
+  function porteria() {
+    ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(G.x, G.y, G.w, G.h);
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+    for (let x = G.x; x <= G.x + G.w; x += 18) { ctx.beginPath(); ctx.moveTo(x, G.y); ctx.lineTo(x + (x - 480) * 0.06, G.y + G.h - 4); ctx.stroke(); }
+    for (let y = G.y; y <= G.y + G.h; y += 18) { ctx.beginPath(); ctx.moveTo(G.x, y); ctx.lineTo(G.x + G.w, y); ctx.stroke(); }
+    // postes a franjas rojas y blancas
+    const franjas = (x, y, w, h, vert) => { const n = vert ? Math.ceil(h / 20) : Math.ceil(w / 20); for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? "#fff" : "#D0202E"; vert ? ctx.fillRect(x, y + i * 20, w, Math.min(20, h - i * 20)) : ctx.fillRect(x + i * 20, y, Math.min(20, w - i * 20), h); } };
+    franjas(G.x - 10, G.y - 10, 10, G.h + 10, true); franjas(G.x + G.w, G.y - 10, 10, G.h + 10, true); franjas(G.x - 10, G.y - 10, G.w + 20, 10, false);
+  }
+  function portero() {
+    const p = S ? S.portero : misJug[0];
+    const k = S ? S.k : REPOSO, ang = Math.max(-1.25, Math.min(1.25, (k.x - REPOSO.x) / 150));
+    const alto = Math.max(0, REPOSO.y - k.y);
+    ctx.save(); ctx.translate(k.x, k.y + 70); ctx.rotate(ang * Math.min(1, Math.abs(k.x - REPOSO.x) / 90));
+    A.cabezon(ctx, 0, 0, 1.05, { ...p, brazos: 1, pierna: alto > 20 ? 0.8 : 0.4, mira: S && S.bal ? Math.sign(S.obj.x - k.x) : 0, cara: p.cara, cara_: 0 });
+    ctx.restore();
+  }
+  function tirador(t) {
+    const p = S.tirador, prep = S.fase === "carrera" ? Math.min(1, S.t / 0.9) : S.fase === "apuntaX" || S.fase === "apuntaY" ? 0.25 : 1;
+    const incl = !mio() && S.fase === "carrera" ? Math.sign(S.obj.x - 480) * prep * 0.12 * (S.adelanto ? -1 : 1) : 0;
+    ctx.save(); ctx.translate(600, 610); ctx.rotate(incl);
+    A.cabezon(ctx, 0, 0, 1.75, { ...p, espalda: true, dorsal: p.dorsal, brazos: S.fase === "vuelo" || S.fase === "msg" ? 1 : 0.4 + prep * 0.5, pierna: 0.3 });
+    ctx.restore();
+  }
+  function balon(x, y, r) {
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, Math.max(y + r, 420), r, r * 0.3, 0, 0, 7); ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.2, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(1, "#d9d9d9");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#1E8A4C"; ctx.lineWidth = r * 0.18; ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0.3, 2.6); ctx.stroke(); ctx.strokeStyle = "#F2B705"; ctx.beginPath(); ctx.arc(x, y, r * 0.62, 3.4, 5.6); ctx.stroke();
+  }
+  function hud() {
+    const C = A.CLUBES[club], R = RIVALES[nivel];
+    ctx.fillStyle = "rgba(8,8,12,.85)"; A.redondo(ctx, 250, 8, 460, 46, 23); ctx.fill();
+    if (A.ESCUDOS[club]) ctx.drawImage(A.ESCUDOS[club], 262, 13, 36, 36);
+    ctx.fillStyle = "#fff"; ctx.font = "800 18px 'Big Shoulders Display',Impact"; ctx.textAlign = "left"; ctx.fillText(C.corto.toUpperCase(), 304, 37);
+    ctx.textAlign = "right"; ctx.fillText(R.nombre.toUpperCase().slice(0, 18), 650, 37);
+    ctx.fillStyle = R.cam; ctx.beginPath(); ctx.arc(680, 31, 13, 0, 7); ctx.fill();
+    ctx.textAlign = "center"; ctx.font = "900 30px 'Big Shoulders Display',Impact"; ctx.fillStyle = "#fff"; ctx.fillText(`${S.goles[0]} – ${S.goles[1]}`, 480, 42);
+    // tiros
+    for (let e = 0; e < 2; e++) for (let i = 0; i < Math.max(5, S.tiros[e].length); i++) {
+      const v = S.tiros[e][i]; ctx.fillStyle = v === undefined ? "rgba(255,255,255,.2)" : v ? "#4cd07d" : "#e05555";
+      ctx.beginPath(); ctx.arc(e ? 560 + i * 14 : 400 - i * 14, 62, 5, 0, 7); ctx.fill();
+    }
+    // ficha del que lanza / para (con su cara)
+    const jug = mio() ? S.tirador : S.portero, col = A.CLUBES[club].cam;
+    ctx.fillStyle = "rgba(8,8,12,.85)"; A.redondo(ctx, 12, 440, 210, 88, 12); ctx.fill();
+    A.retrato(ctx, 56, 484, 34, jug, col);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Big Shoulders Display',Impact"; ctx.fillText((jug.nombre || "Dorsal " + jug.dorsal).toUpperCase().slice(0, 12), 100, 478);
+    ctx.font = "600 12px 'Inter Tight',sans-serif"; ctx.fillStyle = "rgba(245,241,232,.7)"; ctx.fillText(mio() ? "LANZA · " + (jug.dorsal ?? "") : "PORTERO/A", 100, 498);
+  }
+  function ayuda(txt) { ctx.fillStyle = "rgba(8,8,12,.75)"; ctx.font = "700 15px 'Inter Tight',sans-serif"; const w = ctx.measureText(txt).width + 30; A.redondo(ctx, 480 - w / 2 + 120, 498, w, 32, 16); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(txt, 600, 519); }
+
+  /* ---------- bucle ---------- */
+  A.bucle((dt, t) => {
+    L.limpia(); fondo(t); porteria();
+    if (!S) { const p = misJug[0] || A.jugadorDe("bm", 0); ctx.save(); ctx.translate(480, 388); A.cabezon(ctx, 0, 0, 1.05, { ...p, brazos: 1, pierna: 0.4 + Math.sin(t * 3) * 0.1 }); ctx.restore(); return; }
+    S.t += dt;
+    if (S.fase === "apuntaX") { S.mx = G.x - 40 + (G.w + 80) * (0.5 + 0.5 * Math.sin(S.fx + t * S.vel)); S.my = G.y + G.h / 2; }
+    if (S.fase === "apuntaY") { S.mx = S.ax; S.my = G.y - 30 + (G.h + 30) * (0.5 + 0.5 * Math.sin(S.fy + t * S.vel * 1.15)); }
+    if (S.fase === "carrera" && S.t > 0.9) {
+      if (S.adelanto && Math.random() < 0.55 + nivel * 0.08) { S.obj.x = 960 - S.obj.x; if (S.obj.x < G.x + 20) S.obj.x = G.x + 30; if (S.obj.x > G.x + G.w - 20) S.obj.x = G.x + G.w - 30; }
+      S.fase = "vuelo"; S.t = 0; S.bal = { x0: 520, y0: 470, ...S.obj }; S.kVel = 1350; A.sonido("golpe");
+    }
+    // portero
+    const dx = S.kObj.x - S.k.x, dy = S.kObj.y - S.k.y, d = Math.hypot(dx, dy), v = (S.fase === "vuelo" || S.fase === "carrera" ? (mio() ? (S.fase === "vuelo" && S.t > 0.08 ? S.kVel : 0) : 1350) : 600) * dt;
+    if (d > 1) { const m = Math.min(1, v / d); S.k.x += dx * m; S.k.y += dy * m; }
+    if (S.fase === "vuelo" && S.t >= S.dur) resuelve();
+    if (S.fase === "msg" || S.fase === "msg2") { S.msgT -= dt; if (S.msgT <= 0) { if (S.fase === "msg2") { S.fase = ""; siguiente(); } else trasMensaje(); } }
+
+    portero();
+    // balón
+    if (S.bal && (S.fase === "vuelo" || S.fase === "msg")) {
+      const q = Math.min(1, S.t / S.dur), b = S.bal;
+      let x = b.x0 + (b.x - b.x0) * q, y = b.y0 + (b.y - b.y0) * q - Math.sin(q * Math.PI) * 30;
+      if (S.fase === "msg") { if (S.paraVis) { x = b.x + (b.x - 480) * 0.4 * (1.3 - S.msgT); y = b.y + 160 * (1.3 - S.msgT) ** 2; } else { x = b.x; y = b.y + Math.min(60, (1.3 - S.msgT) * 120); } }
+      balon(x, y, 22 - 11 * Math.min(1, S.fase === "msg" ? 1 : q));
+    } else if (mio() && S.fase !== "fin") balon(560, 470, 16);
+    if (S.fase !== "fin") tirador(t);
+    // mira
+    if (S.fase === "apuntaX" || S.fase === "apuntaY") {
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(S.mx, S.my, 16, 0, 7); ctx.moveTo(S.mx - 24, S.my); ctx.lineTo(S.mx + 24, S.my); ctx.moveTo(S.mx, S.my - 24); ctx.lineTo(S.mx, S.my + 24); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([6, 6]); ctx.beginPath();
+      if (S.fase === "apuntaX") { ctx.moveTo(S.mx, G.y - 30); ctx.lineTo(S.mx, G.y + G.h); } else { ctx.moveTo(G.x - 40, S.my); ctx.lineTo(G.x + G.w + 40, S.my); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (!mio() && (S.fase === "carrera" || S.fase === "vuelo")) { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(S.kObj.x, S.kObj.y, 12, 0, 7); ctx.stroke(); }
+    hud();
+    if (S.fase === "apuntaX") ayuda("Toca para fijar el lado");
+    else if (S.fase === "apuntaY") ayuda("Toca para fijar la altura y lanzar");
+    else if (!mio() && S.fase === "carrera") ayuda("Toca donde quieras tirarte · si te adelantas, te engaña");
+    if (S.msgT > 0) {
+      ctx.save(); ctx.translate(480, 270); const s = 1 + Math.max(0, S.msgT - 1) * 1.5; ctx.scale(s, s);
+      ctx.font = "900 64px 'Big Shoulders Display',Impact"; ctx.textAlign = "center"; ctx.lineWidth = 8; ctx.strokeStyle = "#0b0b0e"; ctx.strokeText(S.msg.toUpperCase(), 0, 0); ctx.fillStyle = "#fff"; ctx.fillText(S.msg.toUpperCase(), 0, 0); ctx.restore();
+    }
+  });
+  menu();
+  window.__sieteMetros = { get S() { return S; }, toque };
+})();
+</script>
+</body>
+</html>

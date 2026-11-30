@@ -18,6 +18,8 @@ const KITS = [
   { camiseta: "#1c1a1e", pantalon: "#658049", medias: "#658049", borde: "#658049", nombre: "oleo-negra" },        // 3 Oleo 2ª
   { camiseta: "#D0202E", pantalon: "#1F3A8A", medias: "#D0202E", borde: "#8f1019", nombre: "recreativo" },        // 4 Recreativo: rojo y azul
   { camiseta: "#F4F1EA", pantalon: "#1F3A8A", medias: "#F4F1EA", borde: "#D0202E", nombre: "recreativo-blanca" }, // 5 Recreativo 2ª
+  { camiseta: "#12A39A", pantalon: "#0B2E2C", medias: "#12A39A", borde: "#075A55", nombre: "fs2008" },            // 6 Bailén 2008 FS (provisional)
+  { camiseta: "#0B2E2C", pantalon: "#12A39A", medias: "#0B2E2C", borde: "#12A39A", nombre: "fs2008-osc" },        // 7 Bailén 2008 FS 2ª
 ];
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const difCol = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
@@ -187,7 +189,7 @@ function nombreCorto(n) {
   if (n.length <= 11) return n;
   return w.find(x => !x.endsWith(".") && x.length > 2) || w[0];
 }
-const ESCUDOS = { cab: "img/clubes/cab.png", rec: "img/clubes/recreativo.png", oleo: "img/eternos-marca.svg" };
+const ESCUDOS = { cab: "img/clubes/cab.png", rec: "img/clubes/recreativo.png", fs: "img/clubes/fs2008.svg", oleo: "img/eternos-marca.svg" };
 function preparaEquipo(eq) {
   const adulto = !eq.menores;
   let js = (eq.jugadores || []).filter(j => !STAFF.test(j.posicion || ""));
@@ -1521,7 +1523,7 @@ async function cabezaURL(d, kit) { const c = cabeza(await cara(d), kit, d.propio
 async function pintaEquipos(paso) {
   const cont = $("#lista-equipos");
   $("#t-equipo").textContent = paso === "mio" ? "Elige tu equipo" : "Elige el rival";
-  $("#s-equipo").textContent = paso === "mio" ? "Todos los equipos del Atlético y del Recre… y el equipo de Oleo Telecom" : "¿Contra quién juegas? El derbi está a un toque.";
+  $("#s-equipo").textContent = paso === "mio" ? "Atlético, Recre, Bailén 2008 de fútbol sala… y el equipo de Oleo Telecom" : "¿Contra quién juegas? El derbi está a un toque.";
   cont.innerHTML = "";
   for (const eq of EQUIPOS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "eq-card";
@@ -1638,7 +1640,7 @@ function pintaFinal() {
   const mvp = S.jug.filter(p => p.t === 0).sort((x, y) => y.goles - x.goles)[0];
   const c = $("#f-cara"), g = c.getContext("2d"); g.clearRect(0, 0, 160, 160); if (mvp && mvp.cab) g.drawImage(mvp.cab, 0, 0, 160, 160);
   $("#f-mvp").textContent = mvp && mvp.goles ? `Mejor jugador: ${mvp.nombre} · ${mvp.goles} ${mvp.goles === 1 ? "gol" : "goles"}` : `Mejor jugador: ${mvp ? mvp.nombre : ""}`;
-  if (gana === 0 && sonidoOn) habla(eleccion.mio && eleccion.mio.club === "rec" ? "¡Victoria! ¡Aúpa Recre!" : eleccion.mio && eleccion.mio.club === "oleo" ? "¡Victoria! ¡Aúpa Oleo!" : "¡Victoria! ¡Aúpa Atlético!");
+  if (gana === 0 && sonidoOn) habla(eleccion.mio && eleccion.mio.club === "rec" ? "¡Victoria! ¡Aúpa Recre!" : eleccion.mio && eleccion.mio.club === "oleo" ? "¡Victoria! ¡Aúpa Oleo!" : eleccion.mio && eleccion.mio.club === "fs" ? "¡Victoria! ¡Aúpa Bailén!" : "¡Victoria! ¡Aúpa Atlético!");
 }
 
 /* ================= modo exhibición (detrás del menú) ================= */
@@ -1661,7 +1663,7 @@ async function arrancaAttract() {
   for (const u of ["/api/cromos", "cromos.json"]) {
     try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) { datos = await r.json(); break; } } catch {}
   }
-  let eqs = (datos && datos.equipos) || [];
+  let eqs = ((datos && datos.equipos) || []).filter(e => !e.deporte || e.deporte === "futbol" || e.deporte === "futsal");
   if (!eqs.length) eqs = [["cab", "CAB", [0, 1]], ["rec", "Recre", [4, 5]]].flatMap(([c, n, kits]) => [["senior", ""], ["alevin", " Alevín"]].map(([id, t]) => ({ id: c + "-" + id, club: c, corto: n + t, nombre: n + t, kits, escudo: ESCUDOS[c], menores: id !== "senior", jugadores: [] })));
   if (window.Demo) eqs = Demo.rellena(eqs);
   let oleo = { ...EQUIPO_OLEO, club: "oleo", escudo: ESCUDOS.oleo };
